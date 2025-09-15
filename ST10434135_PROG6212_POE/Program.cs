@@ -20,8 +20,9 @@ app.UseRouting();
 
 app.UseAuthorization();
 
+//made the default route to the login page instead of the home page
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=UserAccount}/{action=Login}/{id?}");
 
 app.Run();
