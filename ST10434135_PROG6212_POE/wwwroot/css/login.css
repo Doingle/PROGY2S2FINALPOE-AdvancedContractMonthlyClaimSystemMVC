@@ -86,7 +86,7 @@
 
     /* this is the input focus style it handles active state by changing border color and adding a glow */
     .theme-input:focus {
-        border: 2px solid #3eb489;
+        border: 2px solid #93E9BE;
         box-shadow: 0 0 5px #3eb48933;
     }
 
@@ -96,7 +96,7 @@
     width: 100%;
     height: 3.5em;
     /* this is the button border it handles visual emphasis by using a sea foam ridge border */
-    border: 3px ridge #3eb489;
+    border: 3px ridge #93E9BE;
     outline: none;
     background-color: transparent;
     /* this is the button text color it handles contrast by using a dark grey color */

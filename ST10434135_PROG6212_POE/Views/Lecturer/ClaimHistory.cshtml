@@ -1,0 +1,49 @@
+﻿@* this is the Claim History view for lecturers, it i
+ncludes:
+    - A table displaying past claims with columns for Claim ID, Date Submitted, Hours, Status, and Total.
+    - Sample data rows to illustrate the layout.
+    - Styling linked to a CSS file for a clean and professional appearance.
+    The design focuses on clarity and ease of access to claim history information for lecturers.
+*@
+
+@{
+    ViewData["Title"] = "Claim History";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/lecturer.css" />
+}
+
+<div class="card">
+    <h2>Claim History</h2>
+
+    <table class="claim-table">
+        <thead>
+            <tr>
+                <th>Claim ID</th>
+                <th>Date Submitted</th>
+                <th>Hours</th>
+                <th>Status</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>001</td>
+                <td>2025-09-01</td>
+                <td>40</td>
+                <td class="claim-status.Pending">Pending</td>
+                <td>$400.00</td>
+            </tr>
+            <tr>
+                <td>002</td>
+                <td>2025-08-01</td>
+                <td>35</td>
+                <td class="claim-status.Approved">Approved</td>
+                <td>$350.00</td>
+            </tr>
+            <!-- Add more sample rows as needed -->
+        </tbody>
+    </table>
+</div>

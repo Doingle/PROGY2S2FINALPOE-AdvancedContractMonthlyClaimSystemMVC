@@ -1,5 +1,90 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+﻿@* this is the lecturer dashboard view, The additions to this file include:
+    - A welcome card with action buttons for creating and viewing claims.
+    - A quick stats section displaying earnings, pending claims, and total claims.
+    - A recent claims table showing claim details with status indicators.
+    - A link to view all claims.
+
+    it has been designed to reflect a user friendly and informative dashboard for lecturers to manage their claims efficiently.
+
 *@
+
 @{
+    ViewData["Title"] = "Lecturer Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/lecturer.css" />
+}
+
+<div class="dashboard-wrapper">
+    <!-- Welcome Card -->
+    <div class="welcome-card">
+        <h2>Welcome, Lecturer Name</h2>
+        <p class="subheading">What would you like to do today?</p>
+
+        <div class="action-buttons">
+            <a href="#" class="btn-action primary">Create Claim</a>
+            <a href="#" class="btn-action secondary">View All Claims</a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-section">
+        <div class="stat-card">
+            <h4>Earnings This Month</h4>
+            <p>R1200</p>
+        </div>
+        <div class="stat-card">
+            <h4>Pending Claims</h4>
+            <p>2</p>
+        </div>
+        <div class="stat-card">
+            <h4>Claims Submitted</h4>
+            <p>4</p>
+        </div>
+    </div>
+
+    <!-- Recent Claims -->
+    <div class="claims-section">
+        <h3>Recent Claims</h3>
+        <table class="claims-table">
+            <thead>
+                <tr>
+                    <th>Claim ID</th>
+                    <th>Date</th>
+                    <th>Hours</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>001</td>
+                    <td>2025-09-01</td>
+                    <td>40</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>R400</td>
+                </tr>
+                <tr>
+                    <td>002</td>
+                    <td>2025-08-15</td>
+                    <td>35</td>
+                    <td><span class="status approved">Approved</span></td>
+                    <td>R350</td>
+                </tr>
+                <tr>
+                    <td>003</td>
+                    <td>2025-07-22</td>
+                    <td>20</td>
+                    <td><span class="status rejected">Rejected</span></td>
+                    <td>R200</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="view-all">
+            <a href="#">View All Claims →</a>
+        </div>
+    </div>
+</div>

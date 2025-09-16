@@ -1,5 +1,75 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+﻿@* this is the create claim view for lecturers, it includes:
+    - A form with fields for hours worked, subject/class, file upload for supporting documents, and comments.
+    - A placeholder section for claim total calculation.
+    - A submit button to send the claim for processing.
+    The design is clean and user-friendly, ensuring lecturers can easily submit their claims.
+
+    It is linked to a CSS file for styling, which should be created separately to enhance the visual appeal and usability of the form.
 *@
+
 @{
+    ViewData["Title"] = "Create Claim";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/createclaim.css" />
+}
+
+<div class="create-claim-wrapper">
+    <div class="create-claim-card">
+        <h2>Create New Claim</h2>
+        <p class="subheading">Please fill in the details below to submit your claim.</p>
+
+        <form method="post" enctype="multipart/form-data">
+            <!-- Hours Worked -->
+            <div class="form-group">
+                <label for="hours">Hours Worked</label>
+                <input type="number" id="hours" name="hours" placeholder="e.g. 20" required />
+            </div>
+
+            <!-- Subject / Class -->
+            <div class="form-group">
+                <label for="subject">Subject / Class</label>
+                <input type="text" id="subject" name="subject" placeholder="e.g. Computer Science 101" required />
+            </div>
+
+            <!-- Supporting Document -->
+            <div class="form-group upload-group">
+                <label for="supportingDocs">Upload Supporting Document</label>
+
+                <div class="upload-wrapper">
+                    <input type="file" id="supportingDocs" name="supportingDocs" hidden
+                           onchange="document.getElementById('file-name').textContent = this.files.length > 0 ? this.files[0].name : 'No file chosen'" />
+
+                    <button type="button" class="btn-upload" onclick="document.getElementById('supportingDocs').click()">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V4m0 8l-3-3m3 3l3-3" />
+                        </svg>
+                        Upload File
+                    </button>
+
+                    <span id="file-name" class="file-name">No file chosen</span>
+                </div>
+            </div>
+
+            <!-- Comments -->
+            <div class="form-group">
+                <label for="comments">Comments (Optional)</label>
+                <textarea id="comments" name="comments" rows="4" placeholder="Add any relevant notes..."></textarea>
+            </div>
+
+            <!-- Claim Total (placeholder section for calculation later) -->
+            <div class="form-total">
+                <p><strong>Claim Total:</strong> $0.00</p>
+                <small>(This will update once calculation logic is added)</small>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">Submit Claim</button>
+            </div>
+        </form>
+    </div>
+</div>

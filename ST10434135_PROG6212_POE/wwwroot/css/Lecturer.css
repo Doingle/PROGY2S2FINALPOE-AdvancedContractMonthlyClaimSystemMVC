@@ -1,0 +1,189 @@
+﻿/*This is the styling .css file for the lecturer dashboard page, elements of gui were used from univer.io a free online css element liabrary
+    The styling is made to reflect a modern, clean, and user-friendly interface with a seafoam color scheme. The main design objective is intuition and navigability.
+
+    Elements of this class include:
+    - A welcoming card with action buttons for creating and viewing claims.
+    - A quick stats section to provide an overview of claims.
+    - A detailed claims table with status indicators.
+    - Consistent use of colors, fonts, and spacing to ensure a cohesive look.
+
+    Each specific element includes:
+    - Buttons with hover effects to enhance interactivity.
+    - Cards with shadows and rounded corners for a modern aesthetic.
+    - Status tags with distinct colors for easy identification of claim states.
+*/
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7f7;
+    margin: 0;
+    padding: 0;
+}
+
+/* Wrapper */
+.dashboard-wrapper {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+/* Welcome Card */
+.welcome-card {
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+    padding: 30px;
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+    .welcome-card h2 {
+        margin: 0 0 10px;
+        color: #2e4f4f;
+    }
+
+.subheading {
+    color: #888;
+    margin-bottom: 20px;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+.btn-action {
+    display: inline-block;
+    padding: 15px 30px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 16px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+    /* Updated to seafoam */
+    .btn-action.primary {
+        background-color: #93E9BE; /* seafoam */
+        color: #ffffff;
+        border: none;
+    }
+
+        .btn-action.primary:hover {
+            background-color: #2e8b73;
+        }
+
+    .btn-action.secondary {
+        background-color: #ffffff;
+        color: #93E9BE;
+        border: 2px solid #93E9BE;
+    }
+
+        .btn-action.secondary:hover {
+            background-color: #e6f5f0;
+        }
+
+/* Quick Stats */
+.stats-section {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    gap: 20px;
+}
+
+.stat-card {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0px 3px 8px rgba(0,0,0,0.08);
+    padding: 20px;
+    text-align: center;
+}
+
+    .stat-card h4 {
+        margin-bottom: 10px;
+        color: #2e4f4f;
+        font-size: 14px;
+    }
+
+    .stat-card p {
+        font-size: 20px;
+        font-weight: bold;
+        color: #93E9BE;
+        margin: 0;
+    }
+
+/* Claims Section */
+.claims-section h3 {
+    color: #2e4f4f;
+    margin-bottom: 15px;
+}
+
+.claims-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+}
+
+    .claims-table th, .claims-table td {
+        padding: 12px 15px;
+        text-align: center;
+        font-size: 14px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .claims-table th {
+        background: #f9f9f9;
+        color: #2e4f4f;
+    }
+
+    .claims-table tr:last-child td {
+        border-bottom: none;
+    }
+
+/* Status Tags */
+.status {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+    color: #fff;
+}
+
+    .status.pending {
+        background-color: #ff9800; /* orange */
+    }
+
+    .status.submitted {
+        background-color: #2196f3; /* blue */
+    }
+
+    .status.approved {
+        background-color: #4caf50; /* green */
+    }
+
+    .status.rejected {
+        background-color: #f44336; /* red */
+    }
+
+/* View All Link */
+.view-all {
+    text-align: right;
+    margin-top: 10px;
+}
+
+    .view-all a {
+        text-decoration: none;
+        color: #93E9BE;
+        font-weight: bold;
+        transition: color 0.3s ease;
+    }
+
+        .view-all a:hover {
+            color: #2e8b73;
+        }
