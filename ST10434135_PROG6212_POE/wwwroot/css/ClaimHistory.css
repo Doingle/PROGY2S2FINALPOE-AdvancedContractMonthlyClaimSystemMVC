@@ -1,0 +1,301 @@
+﻿
+/*this file is responsible for styling the ClaimHistory page for lecturers. It includes styles for the main card, table, filter dropdown, and tooltip.
+
+    it provides lecturers with the ability to:
+    - View a list of their claim history in a clean, organized table format.
+    - Filter claims by status using a dropdown menu.
+    - Understand the meaning of different claim statuses through an interactive tooltip.
+
+    The design focuses on clarity, ease of use, and a modern aesthetic with a proffesional color palette.
+
+*/
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7f7;
+    margin: 0;
+    padding: 0;
+}
+
+/* claim-history-wrapper - this wrapper handles centering and spacing of the claim history page content by setting max width, margins, and padding */
+.claim-history-wrapper {
+    max-width: 1600px; 
+    margin: 60px auto; 
+    padding: 20px;
+}
+
+/* claim-history-card - this card handles the main container for claim history by providing background, rounded corners, shadow, and padding */
+.claim-history-card {
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+    padding: 40px;
+    min-height: 800px;
+}
+
+    /* claim-history-card h2 - this heading handles the title styling by setting margin and color */
+    .claim-history-card h2 {
+        margin: 0 0 10px;
+        color: #2e4f4f;
+    }
+
+/* subheading - this subheading handles secondary text styling by setting font size, color, and spacing below */
+.subheading {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 20px;
+}
+
+/* filter-tooltip-row - this row handles layout for the filter and tooltip by using flexbox for spacing and alignment */
+.filter-tooltip-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+/* filter-section - this section handles the filter controls by aligning label and dropdown horizontally with spacing */
+.filter-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    /* filter-section label - this label handles filter label styling by making it bold and colored */
+    .filter-section label {
+        font-weight: bold;
+        color: #2e4f4f;
+    }
+
+    /* filter-section select - this select handles dropdown styling by adding padding, rounded corners, and transitions */
+    .filter-section select {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1.5px solid #ccc;
+        font-size: 14px;
+        transition: border 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        /* filter-section select:focus - this focus style handles active dropdown state by changing border color and adding a glow */
+        .filter-section select:focus {
+            border-color: #3eb489;
+            box-shadow: 0 0 5px rgba(62,180,137,0.4);
+            outline: none;
+        }
+
+/* claims-table - this table handles displaying claim history by styling the table, borders, background, and layout */
+.claims-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+    table-layout: fixed;
+}
+
+    /* claims-table th, td - these cells handle table cell styling by setting padding, alignment, font size, and borders */
+    .claims-table th, .claims-table td {
+        padding: 12px 15px;
+        text-align: center;
+        font-size: 14px;
+        border-bottom: 1px solid #eee;
+    }
+
+    /* claims-table th - this header handles table header styling by setting background and text color */
+    .claims-table th {
+        background: #f9f9f9;
+        color: #2e4f4f;
+    }
+
+    /* claims-table tr:last-child td - this row handles removing the bottom border from the last row */
+    .claims-table tr:last-child td {
+        border-bottom: none;
+    }
+
+/* table-container - this container handles making the table scrollable by setting max height and overflow */
+.table-container {
+    max-height: 500px;
+    overflow-y: auto;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* claims-table thead th - this header handles freezing the table header when scrolling by using sticky positioning */
+.claims-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: #fff;
+    z-index: 2;
+}
+
+/* status - this tag handles claim status display by styling the label with color, padding, and rounded corners */
+.status {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+    color: #fff;
+}
+
+    /* status.pending - this tag handles pending status by setting the background color to orange */
+    .status.pending {
+        background-color: #ff9800;
+    }
+
+    /* status.submitted - this tag handles submitted status by setting the background color to blue */
+    .status.submitted {
+        background-color: #2196f3;
+    }
+
+    /* status.approved - this tag handles approved status by setting the background color to green */
+    .status.approved {
+        background-color: #4caf50;
+    }
+
+    /* status.rejected - this tag handles rejected status by setting the background color to red */
+    .status.rejected {
+        background-color: #f44336;
+    }
+
+/* status-guide-container - this container handles positioning for the tooltip guide by using relative and inline-block display */
+.status-guide-container {
+    position: relative;
+    display: inline-block;
+}
+
+/* tooltip-button - this button handles showing the tooltip by styling the button with color, padding, and hover effects */
+.tooltip-button {
+    border: none;
+    padding: 0.4rem 0.75rem;
+    background-color: #93E9BE;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(72, 138, 236, 0.15);
+    transition: all 0.3s ease;
+}
+
+    /* tooltip-button:hover - this hover style handles active feedback by darkening the button background */
+    .tooltip-button:hover {
+        background-color: #66d1a8;
+    }
+
+/* tooltip-box - this box handles displaying the tooltip content by styling the popup with background, border, and transitions */
+.tooltip-box {
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    width: 320px;
+    padding: 1rem;
+    background: linear-gradient(to bottom right, #1f2937, #111827);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.25);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    color: #e5e7eb;
+    z-index: 10;
+}
+
+/* status-guide-container:hover .tooltip-box - this hover style handles showing the tooltip by changing opacity and visibility */
+.status-guide-container:hover .tooltip-box {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* tooltip-box h3 - this heading handles tooltip title styling by setting font size, weight, and color */
+.tooltip-box h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #ffffff;
+}
+
+/* tooltip-box ul - this list handles tooltip item layout by removing default list styles and setting font size */
+.tooltip-box ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.85rem;
+}
+
+/* tooltip-box li - this item handles tooltip row styling by aligning items and adding spacing */
+.tooltip-box li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.25rem 0;
+}
+
+/* status-dot - this dot handles status indicator styling by setting size, shape, and color */
+.status-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+    /* status-dot.submitted - this dot handles submitted status color by setting background to blue */
+    .status-dot.submitted {
+        background-color: #3b82f6;
+    }
+
+    /* status-dot.pending - this dot handles pending status color by setting background to orange */
+    .status-dot.pending {
+        background-color: #f59e0b;
+    }
+
+    /* status-dot.approved - this dot handles approved status color by setting background to green */
+    .status-dot.approved {
+        background-color: #10b981;
+    }
+
+    /* status-dot.rejected - this dot handles rejected status color by setting background to red */
+    .status-dot.rejected {
+        background-color: #ef4444;
+    }
+
+/* tooltip-arrow - this arrow handles tooltip pointer styling by positioning and coloring the arrow below the tooltip */
+.tooltip-arrow {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 12px;
+    height: 12px;
+    background: linear-gradient(to bottom right, #1f2937, #111827);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* return to dashboard button styling */
+.return-button-container {
+    margin-bottom: 1.5rem;
+}
+
+.return-button {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    background-color: #93E9BE; /* seafoam */
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-radius: 0.75rem;
+    text-decoration: none;
+    box-shadow: 0px 2px 6px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+}
+
+    .return-button:hover {
+        background-color: #66d1a8; /* darker seafoam */
+        transform: translateY(-2px);
+    }

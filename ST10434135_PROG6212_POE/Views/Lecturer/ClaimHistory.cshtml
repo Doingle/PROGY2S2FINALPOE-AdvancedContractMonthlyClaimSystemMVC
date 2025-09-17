@@ -1,5 +1,4 @@
-﻿@* this is the Claim History view for lecturers, it i
-ncludes:
+﻿@* this is the Claim History view for lecturers, it includes:
     - A table displaying past claims with columns for Claim ID, Date Submitted, Hours, Status, and Total.
     - Sample data rows to illustrate the layout.
     - Styling linked to a CSS file for a clean and professional appearance.
@@ -12,38 +11,123 @@ ncludes:
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/lecturer.css" />
+    <link rel="stylesheet" href="~/css/claimhistory.css" />
 }
 
-<div class="card">
-    <h2>Claim History</h2>
+<div class="claim-history-wrapper" style="margin-top: 8rem;">
 
-    <table class="claim-table">
-        <thead>
-            <tr>
-                <th>Claim ID</th>
-                <th>Date Submitted</th>
-                <th>Hours</th>
-                <th>Status</th>
-                <th>Total</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>001</td>
-                <td>2025-09-01</td>
-                <td>40</td>
-                <td class="claim-status.Pending">Pending</td>
-                <td>$400.00</td>
-            </tr>
-            <tr>
-                <td>002</td>
-                <td>2025-08-01</td>
-                <td>35</td>
-                <td class="claim-status.Approved">Approved</td>
-                <td>$350.00</td>
-            </tr>
-            <!-- Add more sample rows as needed -->
-        </tbody>
-    </table>
+    <!-- button to return to dashboard -->
+    <div class="return-button-container">
+        <a asp-controller="Lecturer" asp-action="Dashboard" class="return-button">
+            ← Return to Dashboard
+        </a>
+    </div>
+
+    <div class="claim-history-card">
+        <h2>Claim History</h2>
+        <p class="subheading">View all your past and current claims. Use the filter to quickly find claims by status.</p>
+
+        <!-- Filter + Tooltip Section -->
+        <div class="filter-tooltip-row">
+            <!-- Filter by status -->
+            <div class="filter-section">
+                <label for="statusFilter">Filter by Status:</label>
+                <select id="statusFilter" onchange="filterTable()">
+                    <option value="all">All</option>
+                    <option value="pending">Pending</option>
+                    <option value="submitted">Submitted</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+            </div>
+
+            <!-- Tooltip aligned right -->
+            <div class="status-guide-container">
+                <button class="tooltip-button">
+                    <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" class="w-4 h-4">
+                        <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                              stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path>
+                    </svg>
+                    Status Guide
+                </button>
+
+                <div class="tooltip-box">
+                    <h3>Claim Status Guide</h3>
+                    <ul>
+                        <li><span class="status-dot submitted"></span><strong>Submitted</strong> – Your claim has been uploaded and is awaiting review.</li>
+                        <li><span class="status-dot pending"></span><strong>Pending</strong> – Reviewed and cleared, awaiting final approval.</li>
+                        <li><span class="status-dot approved"></span><strong>Approved</strong> – Your claim has been accepted and scheduled for payment.</li>
+                        <li><span class="status-dot rejected"></span><strong>Rejected</strong> – There was an issue with this claim. Please review comments for details.</li>
+                    </ul>
+                    <div class="tooltip-arrow"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Claims table inside wrapper for scroll and spacing -->
+        <div class="table-container">
+            <table class="claims-table" id="claimsTable">
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Date</th>
+                        <th>Hours</th>
+                        <th>Subject/Class</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-status="pending">
+                        <td>001</td>
+                        <td>2025-09-01</td>
+                        <td>40</td>
+                        <td>Computer Science 101</td>
+                        <td><span class="status pending">Pending</span></td>
+                        <td>R400</td>
+                    </tr>
+                    <tr data-status="approved">
+                        <td>002</td>
+                        <td>2025-08-15</td>
+                        <td>35</td>
+                        <td>Math 201</td>
+                        <td><span class="status approved">Approved</span></td>
+                        <td>R350</td>
+                    </tr>
+                    <tr data-status="rejected">
+                        <td>003</td>
+                        <td>2025-07-22</td>
+                        <td>20</td>
+                        <td>Physics 102</td>
+                        <td><span class="status rejected">Rejected</span></td>
+                        <td>R200</td>
+                    </tr>
+                    <tr data-status="submitted">
+                        <td>004</td>
+                        <td>2025-09-05</td>
+                        <td>15</td>
+                        <td>Chemistry 101</td>
+                        <td><span class="status submitted">Submitted</span></td>
+                        <td>R150</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        function filterTable() {
+            var filter = document.getElementById("statusFilter").value;
+            var rows = document.querySelectorAll("#claimsTable tbody tr");
+            rows.forEach(row => {
+                if (filter === "all" || row.dataset.status === filter) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        }
+    </script>
+}

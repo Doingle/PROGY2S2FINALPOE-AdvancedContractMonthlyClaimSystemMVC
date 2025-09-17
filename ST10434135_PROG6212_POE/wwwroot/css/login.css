@@ -2,44 +2,42 @@
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
     background: #f5f7f7;
+    min-height: 100vh;
     display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
+    justify-content: center; 
+    align-items: flex-start; 
 }
 
 /* this is the login wrapper for the university logo and card it handles spacing for a uniform formatting experience by centering and aligning the content at the top */
 .login-wrapper {
-    position: relative;
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center; 
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding-top: 3rem;
 }
+
 
 /* this is the floating logo it handles logo placement by positioning it above the card and scaling its size */
 .login-logo {
-    /* this is the logo spacing it handles vertical offset by moving the logo above the card */
-    top: -200px;
-    /* this is the logo scaling it handles logo size by setting a fixed width */
-    width: 120px;
+    width: 380px;
     height: auto;
+    display: block;
+    margin: 0 auto -20px auto; 
     z-index: 2;
 }
 
 /* this is the login card it handles user input and display by providing a styled container with padding, rounded corners, and shadow */
 .login-container {
     background: white;
-    /* this is the card padding it handles inner spacing by adding space around content */
     padding: 40px 30px;
-    /* this is the card border radius it handles rounded corners by curving the card edges */
     border-radius: 15px;
-    /* this is the card shadow it handles depth effect by adding a subtle box shadow */
     box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
-    width: 350px;
+    width: 400px; 
     text-align: center;
     position: relative;
-    /* this is the card margin-top it handles space for the floating logo by pushing the card down */
-    margin-top: 80px;
+    margin-top: -60px; 
 }
 
     .login-container h2 {
