@@ -1,0 +1,116 @@
+﻿@{
+    ViewData["Title"] = "Claim Review";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/CoordinatorClaimReview.css" />
+}
+
+<div class="claim-review-wrapper">
+
+    <!-- Return to Dashboard Button -->
+    <div class="return-dashboard">
+        <a href="/Coordinator" class="btn-return">Return to dashboard</a>
+    </div>
+
+    <div class="claim-review-card">
+        <h2>Claim Review</h2>
+        <p class="subheading">View and process submitted claims.</p>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <label for="statusFilter">Filter by Status:</label>
+            <select id="statusFilter" onchange="filterTable()">
+                <option value="all">All</option>
+                <option value="submitted">Submitted</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+            </select>
+        </div>
+
+        <div class="table-container">
+            <div class="table-scroll-wrapper">
+
+        <!-- Scrollable Table -->
+        <div class="table-container">
+            <table class="claims-table" id="claimsTable">
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Date</th>
+                        <th>Hours</th>
+                        <th>Lecturer</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-status="submitted">
+                        <td>001</td>
+                        <td>2025-09-01</td>
+                        <td>40</td>
+                        <td>Dr. Smith</td>
+                        <td><span class="status submitted">Submitted</span></td>
+                        <td>
+                            <button class="btn-approve">Approve</button>
+                            <button class="btn-reject">Reject</button>
+                        </td>
+                    </tr>
+                    <tr data-status="pending">
+                        <td>002</td>
+                        <td>2025-08-15</td>
+                        <td>35</td>
+                        <td>Prof. Johnson</td>
+                        <td><span class="status pending">Pending</span></td>
+                        <td>
+                            <button class="btn-approve" disabled>Approve</button>
+                            <button class="btn-reject" disabled>Reject</button>
+                        </td>
+                    </tr>
+                    <tr data-status="approved">
+                        <td>003</td>
+                        <td>2025-07-22</td>
+                        <td>20</td>
+                        <td>Dr. Lee</td>
+                        <td><span class="status approved">Approved</span></td>
+                        <td>
+                            <button class="btn-approve" disabled>Approve</button>
+                            <button class="btn-reject" disabled>Reject</button>
+                        </td>
+                    </tr>
+                    <tr data-status="rejected">
+                        <td>004</td>
+                        <td>2025-09-05</td>
+                        <td>15</td>
+                        <td>Prof. Taylor</td>
+                        <td><span class="status rejected">Rejected</span></td>
+                        <td>
+                            <button class="btn-approve" disabled>Approve</button>
+                            <button class="btn-reject" disabled>Reject</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterTable() {
+            var filter = document.getElementById("statusFilter").value;
+            var rows = document.querySelectorAll("#claimsTable tbody tr");
+            rows.forEach(row => {
+                if (filter === "all" || row.dataset.status === filter) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        }
+    </script>
+}
