@@ -1,0 +1,161 @@
+﻿body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7f7;
+    margin: 0;
+    padding: 0;
+}
+
+/* Wrapper */
+.coordinator-dashboard-wrapper {
+    max-width: 1600px;
+    margin: 2rem auto;
+    padding: 20px;
+}
+
+/* Dashboard Header */
+.dashboard-header h2 {
+    margin: 0 0 5px;
+    color: #2e4f4f;
+}
+
+.subheading {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 20px;
+}
+
+/* Stats Section */
+.stats-section {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 20px;
+    flex: 1;
+    text-align: center;
+}
+
+    .stat-card h3 {
+        margin: 0 0 10px;
+        color: #2e4f4f;
+    }
+
+    .stat-card p {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #93E9BE;
+    }
+
+/* Claims Card */
+.claims-card {
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+}
+
+    .claims-card h3 {
+        margin-bottom: 20px;
+        color: #2e4f4f;
+    }
+
+/* Table Wrapper */
+.table-container {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 1.5rem;
+}
+
+/* Claims Table */
+.claims-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+    .claims-table th, .claims-table td {
+        padding: 12px 15px;
+        text-align: center;
+        font-size: 14px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .claims-table th {
+        background: #f9f9f9;
+        color: #2e4f4f;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+/* Status Tags */
+.status {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+    color: #fff;
+}
+
+    .status.pending {
+        background-color: #ff9800;
+    }
+
+    .status.submitted {
+        background-color: #2196f3;
+    }
+
+    .status.approved {
+        background-color: #4caf50;
+    }
+
+    .status.rejected {
+        background-color: #f44336;
+    }
+
+/* Action Buttons */
+.btn-approve, .btn-reject, .btn-view-all {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    margin: 0 0.25rem;
+    transition: all 0.3s ease;
+}
+
+.btn-approve {
+    background-color: #93E9BE;
+    color: #fff;
+}
+
+    .btn-approve:hover {
+        background-color: #66d1a8;
+    }
+
+.btn-reject {
+    background-color: #ef4444;
+    color: #fff;
+}
+
+    .btn-reject:hover {
+        background-color: #dc2626;
+    }
+
+.btn-view-all {
+    background-color: #93E9BE;
+    color: #fff;
+    width: 200px;
+    margin: 0 auto;
+    display: block;
+}
+
+    .btn-view-all:hover {
+        background-color: #66d1a8;
+    }

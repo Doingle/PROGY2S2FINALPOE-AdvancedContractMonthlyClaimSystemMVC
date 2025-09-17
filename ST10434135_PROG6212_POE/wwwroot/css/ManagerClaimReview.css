@@ -1,0 +1,189 @@
+﻿/* Body styling */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7f7;
+    margin: 0;
+    padding: 0;
+}
+
+/* Wrapper for the page */
+.claim-review-wrapper {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+/* Return to dashboard button */
+.return-dashboard {
+    margin-bottom: 20px;
+}
+
+.btn-return {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background-color: #93E9BE;
+    color: #fff;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+    .btn-return:hover {
+        background-color: #66d1a8;
+    }
+
+/* Card styling */
+.claim-review-card {
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+    padding: 40px;
+}
+
+    .claim-review-card h2 {
+        margin-bottom: 10px;
+        color: #2e4f4f;
+    }
+
+.subheading {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 20px;
+}
+
+/* Filter Section */
+.filter-section {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .filter-section label {
+        font-weight: bold;
+        color: #2e4f4f;
+    }
+
+    .filter-section select {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1.5px solid #ccc;
+        font-size: 14px;
+        transition: border 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .filter-section select:focus {
+            border-color: #3eb489;
+            box-shadow: 0 0 5px rgba(62,180,137,0.4);
+            outline: none;
+        }
+
+/* Table styling */
+.claims-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+    .claims-table th, .claims-table td {
+        padding: 12px 15px;
+        text-align: center;
+        font-size: 14px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .claims-table th {
+        background: #f9f9f9;
+        color: #2e4f4f;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    .claims-table tr:last-child td {
+        border-bottom: none;
+    }
+/* Scrollable wrapper for table */
+.table-scroll-wrapper {
+    max-height: 500px;
+    overflow-y: auto;
+    overflow-x: auto;
+    width: 100%;
+    padding: 0 1rem;
+    box-sizing: border-box;
+}
+
+/* Scrollable table wrapper */
+.table-container {
+    max-height: 500px;
+    overflow-y: auto;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* Status Tags */
+.status {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+    color: #fff;
+}
+
+    .status.pending {
+        background-color: #ff9800;
+    }
+
+    .status.submitted {
+        background-color: #2196f3;
+    }
+
+    .status.approved {
+        background-color: #4caf50;
+    }
+
+    .status.rejected {
+        background-color: #f44336;
+    }
+
+/* Approve/Reject buttons */
+.btn-approve, .btn-reject {
+    padding: 5px 10px;
+    border-radius: 0.5rem;
+    border: none;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+    margin: 0 2px;
+    transition: all 0.3s ease;
+}
+
+.btn-approve {
+    background-color: #4caf50;
+    color: #fff;
+}
+
+    .btn-approve:hover {
+        background-color: #38a169;
+    }
+
+.btn-reject {
+    background-color: #f44336;
+    color: #fff;
+}
+
+    .btn-reject:hover {
+        background-color: #e53e3e;
+    }
+
+    .btn-approve:disabled,
+    .btn-reject:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
