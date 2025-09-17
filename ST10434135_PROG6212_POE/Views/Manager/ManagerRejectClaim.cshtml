@@ -1,0 +1,45 @@
+﻿@{
+    ViewData["Title"] = "Reject Claim";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/ManagerRejectClaim.css" />
+}
+
+<div class="reject-claim-wrapper">
+
+    <!-- Return to dashboard -->
+    <div class="return-dashboard">
+        <a href="/Manager/ClaimReview" class="btn-return">Return to Dashboard</a>
+    </div>
+
+    <!-- Main card -->
+    <div class="reject-claim-card">
+        <h2>Reject Claim</h2>
+        <p class="subheading">Provide a reason and optional comments for rejecting this claim</p>
+
+        <form method="post" action="#">
+
+            <!-- Select reason for rejection -->
+            <div class="form-group">
+                <label for="reasonSelect">Reason for Rejection:</label>
+                <select id="reasonSelect" required>
+                    <option value="">--Select a reason--</option>
+                    <option value="incorrect_hours">Incorrect Hours</option>
+                    <option value="missing_documentation">Missing Documentation</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <!-- Comments box -->
+            <div class="form-group">
+                <label for="comments">Comments (optional):</label>
+                <textarea id="comments" placeholder="Add additional comments..." rows="5"></textarea>
+            </div>
+
+            <!-- Submit button -->
+            <button type="submit" class="btn-submit">Submit Rejection</button>
+        </form>
+    </div>
+</div>

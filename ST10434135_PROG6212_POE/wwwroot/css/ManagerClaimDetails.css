@@ -1,0 +1,142 @@
+﻿/* Body and wrapper */
+.claim-details-wrapper {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+/* Return to dashboard button */
+.return-dashboard {
+    margin-bottom: 20px;
+}
+
+.btn-return {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background-color: #93E9BE; /* seafoam */
+    color: #fff;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+    .btn-return:hover {
+        background-color: #66d1a8;
+    }
+
+/* Main card */
+.claim-details-card {
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+    padding: 40px;
+}
+
+    .claim-details-card h2 {
+        margin-bottom: 10px;
+        color: #2e4f4f;
+    }
+
+.subheading {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 20px;
+}
+
+/* Claims table styling */
+.claims-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+    table-layout: fixed;
+    display: block;
+}
+
+    .claims-table th, .claims-table td {
+        padding: 12px 15px;
+        text-align: center;
+        font-size: 14px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .claims-table th {
+        background: #f9f9f9;
+        color: #2e4f4f;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    .claims-table tr:last-child td {
+        border-bottom: none;
+    }
+
+/* Scrollable wrapper for table */
+.table-container {
+    max-height: 200px; /* just enough for a single row, can adjust */
+    overflow-y: auto;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* Status Tags */
+.status {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+    color: #fff;
+}
+
+    .status.pending {
+        background-color: #ff9800;
+    }
+
+    .status.submitted {
+        background-color: #2196f3;
+    }
+
+    .status.approved {
+        background-color: #4caf50;
+    }
+
+    .status.rejected {
+        background-color: #f44336;
+    }
+
+/* Supporting documents */
+.documents-section {
+    margin-top: 30px;
+}
+
+.btn-download {
+    padding: 0.5rem 1rem;
+    background-color: #93E9BE;
+    color: #fff;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .btn-download:hover {
+        background-color: #66d1a8;
+    }
+
+/* Lecturer comments */
+.comments-section {
+    margin-top: 30px;
+}
+
+.comment-box {
+    background: #f5f7f7;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #2e4f4f;
+}

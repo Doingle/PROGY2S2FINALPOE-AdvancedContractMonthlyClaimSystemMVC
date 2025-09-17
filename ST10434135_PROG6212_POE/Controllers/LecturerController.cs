@@ -11,17 +11,20 @@ namespace ST10434135_PROG6212_POE.Controllers
         {
             return View();
         }
-
         
         public IActionResult CreateClaim()
         {
             return View();
         }
 
-        
         public IActionResult ClaimHistory()
         {
             return View();
         }
+        public IActionResult LecturerReviewRejection()
+        {
+            return View();
+        }
+
     }
 }

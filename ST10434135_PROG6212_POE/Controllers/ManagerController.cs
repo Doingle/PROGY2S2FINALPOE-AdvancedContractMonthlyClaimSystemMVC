@@ -13,5 +13,16 @@ namespace ST10434135_PROG6212_POE.Controllers
         {
             return View();
         }
+
+        public IActionResult ManagerClaimDetails()
+        {
+            return View();
+        }
+
+        public IActionResult ManagerRejectClaim()
+        {
+            return View();
+        }
+
     }
 }

@@ -1,0 +1,64 @@
+﻿@{
+    ViewData["Title"] = "Claim Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/ManagerClaimDetails.css" />
+}
+
+<div class="claim-details-wrapper">
+
+    <!-- Return to dashboard -->
+    <div class="return-dashboard">
+        <a href="/Manager/Index" class="btn-return">Return to Dashboard</a>
+    </div>
+
+    <!-- Main card -->
+    <div class="claim-details-card">
+        <h2>Claim Details</h2>
+        <p class="subheading">View full details of the selected claim</p>
+
+        <!-- Claim summary table -->
+        <div class="table-container">
+            <table class="claims-table">
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Date Submitted</th>
+                        <th>Lecturer</th>
+                        <th>Subject/Class</th>
+                        <th>Hours</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>001</td>
+                        <td>2025-09-01</td>
+                        <td>John Doe</td>
+                        <td>Computer Science 101</td>
+                        <td>40</td>
+                        <td><span class="status pending">Pending</span></td>
+                        <td>R400</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Supporting documents -->
+        <div class="documents-section">
+            <h3>Supporting Documents</h3>
+            <button class="btn-download">Download Documents</button>
+        </div>
+
+        <!-- Lecturer comments -->
+        <div class="comments-section">
+            <h3>Lecturer Comments</h3>
+            <div class="comment-box">
+                <p>The lecturer included detailed explanation of hours worked and activities conducted for the claim.</p>
+            </div>
+        </div>
+    </div>
+</div>
