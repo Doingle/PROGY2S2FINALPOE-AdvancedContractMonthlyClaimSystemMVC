@@ -6,7 +6,7 @@
 }
 
 /* Wrapper */
-.coordinator-dashboard-wrapper {
+.manager-dashboard-wrapper {
     max-width: 1600px;
     margin: 2rem auto;
     padding: 20px;
@@ -149,13 +149,21 @@
     }
 
 .btn-view-all {
+    display: block; 
+    width: 200px; 
     background-color: #93E9BE;
     color: #fff;
-    width: 200px;
-    margin: 0 auto;
-    display: block;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    text-decoration: none; 
+    margin: 0 auto; 
+    transition: all 0.3s ease;
+    text-align: center; 
 }
 
     .btn-view-all:hover {
         background-color: #66d1a8;
     }
+
