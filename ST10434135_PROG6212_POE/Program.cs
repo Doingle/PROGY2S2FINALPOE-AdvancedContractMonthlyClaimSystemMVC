@@ -1,7 +1,13 @@
+using Microsoft.EntityFrameworkCore;
+using ST10434135_PROG6212_POE.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+//added the database context service to builders/ dependency injection container
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
 

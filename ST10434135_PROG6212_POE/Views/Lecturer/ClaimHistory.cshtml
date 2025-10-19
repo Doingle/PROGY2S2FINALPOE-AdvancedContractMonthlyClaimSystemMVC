@@ -77,40 +77,23 @@
                         <th>Total</th>
                     </tr>
                 </thead>
+
+                @* sample claim data rows replaced with dynamic data *@
                 <tbody>
-                    <tr data-status="pending">
-                        <td>001</td>
-                        <td>2025-09-01</td>
-                        <td>40</td>
-                        <td>Computer Science 101</td>
-                        <td><span class="status pending">Pending</span></td>
-                        <td>R400</td>
-                    </tr>
-                    <tr data-status="approved">
-                        <td>002</td>
-                        <td>2025-08-15</td>
-                        <td>35</td>
-                        <td>Math 201</td>
-                        <td><span class="status approved">Approved</span></td>
-                        <td>R350</td>
-                    </tr>
-                    <tr data-status="rejected">
-                        <td>003</td>
-                        <td>2025-07-22</td>
-                        <td>20</td>
-                        <td>Physics 102</td>
-                        <td><span class="status rejected">Rejected</span></td>
-                        <td>R200</td>
-                    </tr>
-                    <tr data-status="submitted">
-                        <td>004</td>
-                        <td>2025-09-05</td>
-                        <td>15</td>
-                        <td>Chemistry 101</td>
-                        <td><span class="status submitted">Submitted</span></td>
-                        <td>R150</td>
-                    </tr>
+                    @foreach (var claim in Model)
+                    {
+                        <tr data-status="@claim.Status.ToLower()">
+                            <td>@claim.ClaimId</td>
+                            <td>@claim.DateSubmitted.ToShortDateString()</td>
+                            <td>@claim.HoursWorked</td>
+                            <td>@claim.Subject</td>
+                            <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
+                            <td>R@(claim.Total)</td>
+                        </tr>
+                    }
                 </tbody>
+
+
             </table>
         </div>
     </div>

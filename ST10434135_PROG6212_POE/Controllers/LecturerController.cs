@@ -1,30 +1,138 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using ST10434135_PROG6212_POE.Data;
+using ST10434135_PROG6212_POE.Models;
+
+//fully updated lecturer controller for POE part 2, switching from a skeleton to navigate GUI, to a fully functional controller with all CRUD operations for lecturer claims
 
 namespace ST10434135_PROG6212_POE.Controllers
-
-//basic controller skeloton so GUI pages are reachable
 {
     public class LecturerController : Controller
     {
-        
+        //inject application db context dependency
+        private readonly ApplicationDbContext _context;
+
+        //constructor for dependency injection
+        public LecturerController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        //lecturer splash page/dashboard
         public IActionResult Dashboard()
         {
+            var lecturer = _context.Lecturers.FirstOrDefault(); // Simulate logged-in lecturer
+            if (lecturer == null)
+            {
+                lecturer = new Lecturer { Name = "Demo Lecturer", HourlyRate = 350 };
+                _context.Lecturers.Add(lecturer);
+                _context.SaveChanges();
+            }
+
+            //this var gets all claims for the logged in lecturer
+            var claims = _context.Claims
+                .Where(c => c.LecturerId == lecturer.LecturerId)
+                .ToList();
+
+            //this viewBag gets the 3 most recent claims for display on dashboard
+            ViewBag.RecentClaims = claims
+                .OrderByDescending(c => c.DateSubmitted)
+                .Take(3)
+                .ToList();
+
+            //these vars calculate the dashboard statistics
+            var currentMonth = DateTime.Now.Month;
+            var currentYear = DateTime.Now.Year;
+
+            //this block calculates the various statistics for the dashboard, note the use of LINQ for filtering and aggregation 
+            //note: A status of "Submitted" indicates pending claims as they are yet to recieve review
+            ViewBag.PendingClaims = claims.Count(c => c.Status == "Submitted");
+            ViewBag.TotalClaims = claims.Count;
+            ViewBag.MonthlyEarnings = claims
+                .Where(c => c.Status == "Approved" && 
+                            c.DateSubmitted.Month == currentMonth && 
+                            c.DateSubmitted.Year == currentYear)
+                .Sum(c => c.Total);
+
+            //return to the dashboard view
             return View();
         }
-        
+
+        //--------------------------------------------------------------------------------------------------
+        //GET create
+        //claim creation view
         public IActionResult CreateClaim()
         {
             return View();
         }
 
+        //POST create
+        //claim creation logic
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateClaim(int hours, string subject, IFormFile supportingDocs, string comments)
+        {
+            var lecturer = _context.Lecturers.FirstOrDefault();
+            if (lecturer == null)
+            {
+                return RedirectToAction("Dashboard");
+            }
+
+            //the below handles file upload if a supporting document is provided
+            string filePath = null;
+            if (supportingDocs != null)
+            {
+                var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+                if (!Directory.Exists(uploadDir))
+                    Directory.CreateDirectory(uploadDir);
+
+                filePath = Path.Combine("/uploads", Path.GetFileName(supportingDocs.FileName));
+                using (var stream = new FileStream(Path.Combine(uploadDir, Path.GetFileName(supportingDocs.FileName)), FileMode.Create))
+                {
+                    await supportingDocs.CopyToAsync(stream);
+                }
+            }
+
+            //this block creates a new claim object and populates it with the form data and calculated total
+            var claim = new Claim
+            {
+                LecturerId = lecturer.LecturerId,
+                HoursWorked = hours,
+                Subject = subject,
+                Comments = comments,
+                SupportingDocPath = filePath,
+                Total = hours * lecturer.HourlyRate,
+                Status = "Submitted"
+            };
+
+            //ensure to set the submission date
+            _context.Claims.Add(claim);
+            await _context.SaveChangesAsync();
+
+            //after saving, redirect to claim history to view all claims
+            return RedirectToAction("ClaimHistory");
+        }
+
+
+        //--------------------------------------------------------------------------------------------------
+        //this IActionResult displays the claim history for the logged in lecturer
         public IActionResult ClaimHistory()
         {
-            return View();
+            //simulate logged in lecturer for basic login functionality/ demo purposes
+            var lecturer = _context.Lecturers.FirstOrDefault();
+            var claims = _context.Claims
+                .Where(c => c.LecturerId == lecturer.LecturerId)
+                .OrderByDescending(c => c.DateSubmitted)
+                .ToList();
+
+            return View(claims);
         }
+
+        //--------------------------------------------------------------------------------------------------
+        //this IActionResult displays the claim details for a specific claim ( scaffolded view for now)
         public IActionResult LecturerReviewRejection()
         {
             return View();
         }
-
     }
 }
+//----------------------------------------------------------------------------------------------------------EOF----------------------------------------------------------------------------------------------------------\\

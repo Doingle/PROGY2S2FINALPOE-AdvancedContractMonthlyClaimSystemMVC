@@ -30,18 +30,19 @@
     </div>
 
     <!-- Quick Stats -->
+    <!-- Quick Stats -->
     <div class="stats-section">
         <div class="stat-card">
             <h4>Earnings This Month</h4>
-            <p>R1200</p>
+            <p>R@(ViewBag.MonthlyEarnings?.ToString("N2") ?? "0.00")</p>
         </div>
         <div class="stat-card">
             <h4>Pending Claims</h4>
-            <p>2</p>
+            <p>@ViewBag.PendingClaims</p>
         </div>
         <div class="stat-card">
             <h4>Claims Submitted</h4>
-            <p>4</p>
+            <p>@ViewBag.TotalClaims</p>
         </div>
     </div>
 
@@ -58,29 +59,21 @@
                     <th>Total</th>
                 </tr>
             </thead>
+
+            @* sample claim data rows replaced with dynamic data *@
             <tbody>
-                <tr>
-                    <td>001</td>
-                    <td>2025-09-01</td>
-                    <td>40</td>
-                    <td><span class="status pending">Pending</span></td>
-                    <td>R400</td>
-                </tr>
-                <tr>
-                    <td>002</td>
-                    <td>2025-08-15</td>
-                    <td>35</td>
-                    <td><span class="status approved">Approved</span></td>
-                    <td>R350</td>
-                </tr>
-                <tr>
-                    <td>003</td>
-                    <td>2025-07-22</td>
-                    <td>20</td>
-                    <td><span class="status rejected">Rejected</span></td>
-                    <td>R200</td>
-                </tr>
+                @foreach (var claim in ViewBag.RecentClaims ?? new List<ST10434135_PROG6212_POE.Models.Claim>())
+                {
+                    <tr>
+                        <td>@claim.ClaimId</td>
+                        <td>@claim.DateSubmitted.ToShortDateString()</td>
+                        <td>@claim.HoursWorked</td>
+                        <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
+                        <td>R@(claim.Total)</td>
+                    </tr>
+                }
             </tbody>
+
         </table>
 
         <div class="view-all">

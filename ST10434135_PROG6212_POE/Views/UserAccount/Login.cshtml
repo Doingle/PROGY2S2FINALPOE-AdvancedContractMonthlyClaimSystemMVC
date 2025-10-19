@@ -1,4 +1,7 @@
-﻿@{
+﻿@* imported the login view model *@
+@model ST10434135_PROG6212_POE.Models.LoginViewModel
+
+@{
     ViewData["Title"] = "Login";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
@@ -16,14 +19,16 @@ The form includes fields for username and password, along with a submit button. 
         <h2>Example University CMCS</h2>
         <p class="subheading">Login Page</p>
 
-        <form method="post" action="#">
-
-            <input type="text" class="theme-input" placeholder="Username" required />
-            <input type="password" class="theme-input" placeholder="Password" required />
-
+        <form method="post" asp-action="Login" asp-controller="UserAccount">
+            <input asp-for="Username" class="theme-input" placeholder="Username" required />
+            <input asp-for="Password" type="password" class="theme-input" placeholder="Password" required />
 
             <button type="submit" class="btn-login">Login</button>
         </form>
 
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <p class="error">@ViewBag.ErrorMessage</p>
+        }
     </div>
 </div>
