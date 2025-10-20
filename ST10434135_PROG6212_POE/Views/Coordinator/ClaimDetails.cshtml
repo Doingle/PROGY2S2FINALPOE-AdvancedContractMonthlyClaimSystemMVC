@@ -44,11 +44,11 @@
                 </div>
                 <div class="info-item">
                     <label>Hourly Rate</label>
-                    <p>R@Model.Lecturer.HourlyRate</p>
+                    <p>R@(Model.Lecturer.HourlyRate)</p>
                 </div>
                 <div class="info-item">
                     <label>Total Amount</label>
-                    <p>R@Model.Total</p>
+                    <p>R@(Model.Total)</p>
                 </div>
                 <div class="info-item">
                     <label>Status</label>
@@ -88,9 +88,38 @@
         <div class="action-buttons">
             @if (Model.Status == "Submitted")
             {
-                <button class="btn-approve">Approve Claim</button>
-                <button class="btn-reject" onclick="location.href='@Url.Action("RejectClaim", "Coordinator", new { id = Model.ClaimId })'">Reject Claim</button>
+                <button class="btn-approve" data-claim-id="@Model.ClaimId">Approve Claim</button>
+                <button class="btn-reject" onclick="location.href='@Url.Action("CoordinatorRejectClaim", "Coordinator", new { id = Model.ClaimId })'">Reject Claim</button>
             }
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Handle approve button clicks
+        document.querySelector('.btn-approve')?.addEventListener('click', async function() {
+            const claimId = this.dataset.claimId;
+            try {
+                const response = await fetch(`/Coordinator/ApproveClaim/${claimId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const statusSpan = document.querySelector('.status');
+                    statusSpan.textContent = 'Pending';
+                    statusSpan.className = 'status pending';
+                    this.disabled = true;
+                    document.querySelector('.btn-reject').disabled = true;
+                    // Refresh the page after a short delay
+                    setTimeout(() => location.reload(), 1000);
+                }
+            } catch (error) {
+                console.error('Error approving claim:', error);
+            }
+        });
+    </script>
+}

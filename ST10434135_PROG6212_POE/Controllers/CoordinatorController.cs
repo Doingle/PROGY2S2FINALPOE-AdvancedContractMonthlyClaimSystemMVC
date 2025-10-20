@@ -63,7 +63,7 @@ namespace ST10434135_PROG6212_POE.Controllers
             }
 
             claim.Status = "Rejected";
-            claim.Comments = $"Rejection Reason: {reason}\nComments: {comments}";
+            claim.Comments = $"Rejection Reason: {reason}\n{comments}";
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(ClaimReview));

@@ -18,7 +18,7 @@
         <h2>Reject Claim</h2>
         <p class="subheading">Provide a reason and optional comments for rejecting this claim</p>
 
-        <form method="post" asp-controller="Coordinator" asp-action="RejectClaim">
+        <form method="post" asp-controller="Coordinator" asp-action="CoordinatorRejectClaim">
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@ViewBag.ClaimId" />
 
