@@ -14,5 +14,10 @@ namespace ST10434135_PROG6212_POE.Controllers
             return View();
         }
 
+        // GET: /Coordinator/RejectClaim
+        public IActionResult CoordinatorRejectClaim()
+        {
+            return View();
+        }
     }
 }

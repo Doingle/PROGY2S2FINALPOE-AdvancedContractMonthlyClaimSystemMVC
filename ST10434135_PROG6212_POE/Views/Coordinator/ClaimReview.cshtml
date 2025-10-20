@@ -11,7 +11,7 @@
 
     <!-- Return to Dashboard Button -->
     <div class="return-dashboard">
-        <a href="/Coordinator" class="btn-return">Return to dashboard</a>
+        <a href="/Coordinator/Dashboard" class="btn-return">Return to dashboard</a>
     </div>
 
     <div class="claim-review-card">
@@ -55,7 +55,7 @@
                         <td><span class="status submitted">Submitted</span></td>
                         <td>
                             <button class="btn-approve">Approve</button>
-                            <button class="btn-reject">Reject</button>
+                            <a href="@Url.Action("RejectClaim", "Coordinator", new { id = "001" })" class="btn-reject">Reject</a>
                         </td>
                     </tr>
                     <tr data-status="pending">
