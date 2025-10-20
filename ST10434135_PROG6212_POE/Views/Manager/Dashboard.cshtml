@@ -19,22 +19,21 @@
     <div class="stats-section">
         <div class="stat-card">
             <h3>Claims Processed This Month</h3>
-            <p>12</p>
+            <p>@ViewBag.ProcessedClaims</p>
         </div>
         <div class="stat-card">
             <h3>Claims Pending Approval</h3>
-            <p>5</p>
+            <p>@ViewBag.PendingClaims</p>
         </div>
         <div class="stat-card">
             <h3>Total Claims Submitted</h3>
-            <p>42</p>
+            <p>@ViewBag.TotalClaims</p>
         </div>
     </div>
 
     <!-- Recent Claims Table -->
     <div class="claims-card">
         <h3>Recent Claims</h3>
-
         <div class="table-container">
             <table class="claims-table" id="recentClaimsTable">
                 <thead>
@@ -44,74 +43,61 @@
                         <th>Date</th>
                         <th>Hours</th>
                         <th>Status</th>
-                        <th>Action</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr data-status="submitted">
-                        <td>001</td>
-                        <td>Dr. Smith</td>
-                        <td>2025-09-01</td>
-                        <td>40</td>
-                        <td><span class="status submitted">Submitted</span></td>
-                        <td>
-                            <button class="btn-approve">Approve</button>
-                            <button class="btn-reject">Reject</button>
-                        </td>
-                    </tr>
-                    <tr data-status="submitted">
-                        <td>002</td>
-                        <td>Prof. Jones</td>
-                        <td>2025-09-03</td>
-                        <td>20</td>
-                        <td><span class="status submitted">Submitted</span></td>
-                        <td>
-                            <button class="btn-approve">Approve</button>
-                            <button class="btn-reject">Reject</button>
-                        </td>
-                    </tr>
-                    <tr data-status="pending">
-                        <td>003</td>
-                        <td>Dr. Taylor</td>
-                        <td>2025-09-05</td>
-                        <td>35</td>
-                        <td><span class="status pending">Pending</span></td>
-                        <td>
-                            <button class="btn-approve" disabled>Approve</button>
-                            <button class="btn-reject" disabled>Reject</button>
-                        </td>
-                    </tr>
+                    @foreach (var claim in ViewBag.RecentClaims)
+                    {
+                        <tr data-status="@claim.Status.ToLower()" class="clickable-row" data-href="@Url.Action("ClaimDetails", "Manager", new { id = claim.ClaimId })">
+                            <td>@claim.ClaimId</td>
+                            <td>@claim.Lecturer.Name</td>
+                            <td>@claim.DateSubmitted.ToShortDateString()</td>
+                            <td>@claim.HoursWorked</td>
+                            <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
+                            <td>
+                                @if (claim.Status == "Pending")
+                                {
+                                    <button class="btn-approve" data-claim-id="@claim.ClaimId">Approve</button>
+                                    <button class="btn-reject" onclick="location.href='@Url.Action("ManagerRejectClaim", "Manager", new { id = claim.ClaimId })'">Reject</button>
+                                }
+                            </td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>
-
-        <!-- View All Button -->
-        <div class="view-all-btn-container" style="text-align:center;">
-            <a href="/Manager/ClaimReview" class="btn-view-all">View All Claims</a>
-        </div>
-
-
     </div>
 </div>
 
 @section Scripts {
     <script>
-        // Placeholder for approve and reject action for GUI showcase
         document.querySelectorAll('.btn-approve').forEach(btn => {
-            btn.addEventListener('click', () => {
-                btn.closest('tr').querySelector('.status').textContent = 'Pending';
-                btn.closest('tr').querySelector('.status').className = 'status pending';
-                btn.disabled = true;
-                btn.nextElementSibling.disabled = true;
-            });
-        });
+            btn.addEventListener('click', async function(e) {
+                e.stopPropagation(); // Prevent row click event
+                const claimId = this.dataset.claimId;
+                try {
+                    const response = await fetch(`/Manager/ApproveClaim/${claimId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
 
-        document.querySelectorAll('.btn-reject').forEach(btn => {
-            btn.addEventListener('click', () => {
-                btn.closest('tr').querySelector('.status').textContent = 'Rejected';
-                btn.closest('tr').querySelector('.status').className = 'status rejected';
-                btn.disabled = true;
-                btn.previousElementSibling.disabled = true;
+                    if (response.ok) {
+                        const row = this.closest('tr');
+                        const statusSpan = row.querySelector('.status');
+                        statusSpan.textContent = 'Approved';
+                        statusSpan.className = 'status approved';
+                        // Disable both buttons
+                        this.disabled = true;
+                        this.nextElementSibling.disabled = true;
+                        // Update row data attribute
+                        row.dataset.status = 'approved';
+                    }
+                } catch (error) {
+                    console.error('Error approving claim:', error);
+                }
             });
         });
     </script>

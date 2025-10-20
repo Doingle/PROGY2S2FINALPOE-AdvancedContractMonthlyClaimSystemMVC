@@ -60,16 +60,32 @@ namespace ST10434135_PROG6212_POE.Controllers
         //--------------------------------------------------------------------------------------------------
         //GET create
         //claim creation view
-        public IActionResult CreateClaim()
+        // GET: Lecturer/CreateClaim
+        [HttpGet]
+        public async Task<IActionResult> CreateClaim(int? resubmitClaimId = null)
         {
+            if (resubmitClaimId.HasValue)
+            {
+                var claim = await _context.Claims
+                    .FirstOrDefaultAsync(c => c.ClaimId == resubmitClaimId);
+
+                if (claim != null)
+                {
+                    // Pass the original claim details to prefill the form
+                    ViewBag.ResubmitClaim = claim;
+                }
+            }
+
             return View();
         }
 
         //POST create
         //claim creation logic
+        // POST: Lecturer/CreateClaim
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreateClaim(int hours, string subject, IFormFile supportingDocs, string comments)
+        public async Task<IActionResult> CreateClaim([FromForm] int hours, [FromForm] string subject, 
+            [FromForm] IFormFile supportingDocs, [FromForm] string comments, [FromForm] int? resubmitClaimId = null)
         {
             var lecturer = _context.Lecturers.FirstOrDefault();
             if (lecturer == null)
@@ -77,8 +93,16 @@ namespace ST10434135_PROG6212_POE.Controllers
                 return RedirectToAction("Dashboard");
             }
 
-            //the below handles file upload if a supporting document is provided
             string filePath = null;
+
+            // If this is a resubmission, get the original claim's file path
+            if (resubmitClaimId.HasValue)
+            {
+                var originalClaim = await _context.Claims.FindAsync(resubmitClaimId.Value);
+                filePath = originalClaim?.SupportingDocPath; // Use the original file path as fallback
+            }
+
+            // If a new file is uploaded, process it
             if (supportingDocs != null)
             {
                 var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
@@ -92,7 +116,12 @@ namespace ST10434135_PROG6212_POE.Controllers
                 }
             }
 
-            //this block creates a new claim object and populates it with the form data and calculated total
+            // If no file path is available (neither original nor new upload), use a default value
+            if (string.IsNullOrEmpty(filePath))
+            {
+                filePath = "/uploads/no-document.pdf"; // Use a default value or handle as needed
+            }
+
             var claim = new Claim
             {
                 LecturerId = lecturer.LecturerId,
@@ -104,11 +133,9 @@ namespace ST10434135_PROG6212_POE.Controllers
                 Status = "Submitted"
             };
 
-            //ensure to set the submission date
             _context.Claims.Add(claim);
             await _context.SaveChangesAsync();
 
-            //after saving, redirect to claim history to view all claims
             return RedirectToAction("ClaimHistory");
         }
 

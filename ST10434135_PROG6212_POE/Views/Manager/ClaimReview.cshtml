@@ -1,4 +1,6 @@
-﻿@{
+﻿@model IEnumerable<ST10434135_PROG6212_POE.Models.Claim>
+
+@{
     ViewData["Title"] = "Claim Review";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
@@ -47,50 +49,23 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr data-status="submitted">
-                                <td>001</td>
-                                <td>2025-09-01</td>
-                                <td>40</td>
-                                <td>Dr. Smith</td>
-                                <td><span class="status submitted">Submitted</span></td>
-                                <td>
-                                    <button class="btn-approve">Approve</button>
-                                    <button class="btn-reject">Reject</button>
-                                </td>
-                            </tr>
-                            <tr data-status="pending">
-                                <td>002</td>
-                                <td>2025-08-15</td>
-                                <td>35</td>
-                                <td>Prof. Johnson</td>
-                                <td><span class="status pending">Pending</span></td>
-                                <td>
-                                    <button class="btn-approve" >Approve</button>
-                                    <button class="btn-reject" >Reject</button>
-                                </td>
-                            </tr>
-                            <tr data-status="approved">
-                                <td>003</td>
-                                <td>2025-07-22</td>
-                                <td>20</td>
-                                <td>Dr. Lee</td>
-                                <td><span class="status approved">Approved</span></td>
-                                <td>
-                                    <button class="btn-approve" disabled>Approve</button>
-                                    <button class="btn-reject" >Reject</button>
-                                </td>
-                            </tr>
-                            <tr data-status="rejected">
-                                <td>004</td>
-                                <td>2025-09-05</td>
-                                <td>15</td>
-                                <td>Prof. Taylor</td>
-                                <td><span class="status rejected">Rejected</span></td>
-                                <td>
-                                    <button class="btn-approve" >Approve</button>
-                                    <button class="btn-reject" disabled>Reject</button>
-                                </td>
-                            </tr>
+                            @foreach (var claim in Model)
+                            {
+                                <tr data-status="@claim.Status.ToLower()" class="clickable-row" data-href="@Url.Action("ClaimDetails", "Manager", new { id = claim.ClaimId })">
+                                    <td>@claim.ClaimId</td>
+                                    <td>@claim.DateSubmitted.ToShortDateString()</td>
+                                    <td>@claim.HoursWorked</td>
+                                    <td>@claim.Lecturer.Name</td>
+                                    <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
+                                    <td>
+                                        @if (claim.Status == "Pending")
+                                        {
+                                            <button class="btn-approve" data-claim-id="@claim.ClaimId">Approve</button>
+                                            <button class="btn-reject" onclick="location.href='@Url.Action("ManagerRejectClaim", "Manager", new { id = claim.ClaimId })'">Reject</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
                         </tbody>
                     </table>
                 </div>
@@ -101,6 +76,7 @@
 
 @section Scripts {
     <script>
+        // Existing filter function remains
         function filterTable() {
             var filter = document.getElementById("statusFilter").value;
             var rows = document.querySelectorAll("#claimsTable tbody tr");
@@ -112,5 +88,46 @@
                 }
             });
         }
+
+        // Add approval functionality
+        document.querySelectorAll('.btn-approve').forEach(btn => {
+            btn.addEventListener('click', async function(e) {
+                e.stopPropagation(); // Prevent row click event
+                const claimId = this.dataset.claimId;
+                try {
+                    const response = await fetch(`/Manager/ApproveClaim/${claimId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (response.ok) {
+                        const row = this.closest('tr');
+                        const statusSpan = row.querySelector('.status');
+                        statusSpan.textContent = 'Approved';
+                        statusSpan.className = 'status approved';
+                        row.dataset.status = 'approved';
+                        // Disable both buttons
+                        this.disabled = true;
+                        this.nextElementSibling.disabled = true;
+                        // Update row data attribute
+                        row.dataset.status = 'approved';
+                    }
+                } catch (error) {
+                    console.error('Error approving claim:', error);
+                }
+            });
+        });
+
+        // Make rows clickable
+        document.querySelectorAll('.clickable-row').forEach(row => {
+            row.addEventListener('click', function(e) {
+                if (!e.target.classList.contains('btn-approve') && 
+                    !e.target.classList.contains('btn-reject')) {
+                    window.location.href = this.dataset.href;
+                }
+            });
+        });
     </script>
 }

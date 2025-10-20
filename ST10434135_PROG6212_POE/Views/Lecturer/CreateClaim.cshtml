@@ -8,8 +8,9 @@
 *@
 
 @{
-    ViewData["Title"] = "Create Claim";
+    ViewData["Title"] = ViewBag.ResubmitClaim != null ? "Resubmit Claim" : "Create New Claim";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var claim = ViewBag.ResubmitClaim as ST10434135_PROG6212_POE.Models.Claim;
 }
 
 @section Styles {
@@ -18,30 +19,37 @@
 
 <div class="create-claim-wrapper">
     <div class="create-claim-card">
-        <h2>Create New Claim</h2>
-        <p class="subheading">Please fill in the details below to submit your claim.</p>
+        <h2>@(claim != null ? "Resubmit Claim" : "Create New Claim")</h2>
+        <p class="subheading">@(claim != null ? "Please update the claim details below." : "Please fill in the details below to submit your claim.")</p>
 
         <form method="post" enctype="multipart/form-data">
+            @if (ViewBag.ResubmitClaim != null)
+            {
+                <input type="hidden" name="resubmitClaimId" value="@(((ST10434135_PROG6212_POE.Models.Claim)ViewBag.ResubmitClaim).ClaimId)" />
+            }
+            
             <!-- Hours Worked -->
             <div class="form-group">
                 <label for="hours">Hours Worked</label>
-                <input type="number" id="hours" name="hours" placeholder="e.g. 20" required />
+                <input type="number" id="hours" name="hours" 
+                       value="@(claim?.HoursWorked ?? 0)"
+                       placeholder="e.g. 20" required />
             </div>
 
             <!-- Subject / Class -->
             <div class="form-group">
                 <label for="subject">Subject / Class</label>
-                <input type="text" id="subject" name="subject" placeholder="e.g. Computer Science 101" required />
+                <input type="text" id="subject" name="subject" 
+                       value="@(claim?.Subject ?? "")"
+                       placeholder="e.g. Computer Science 101" required />
             </div>
 
             <!-- Supporting Document -->
             <div class="form-group upload-group">
                 <label for="supportingDocs">Upload Supporting Document</label>
-
                 <div class="upload-wrapper">
                     <input type="file" id="supportingDocs" name="supportingDocs" hidden
                            onchange="document.getElementById('file-name').textContent = this.files.length > 0 ? this.files[0].name : 'No file chosen'" />
-
                     <button type="button" class="btn-upload" onclick="document.getElementById('supportingDocs').click()">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -49,40 +57,50 @@
                         </svg>
                         Upload File
                     </button>
-
-                    <span id="file-name" class="file-name">No file chosen</span>
+                    <span id="file-name" class="file-name">
+                        @(string.IsNullOrEmpty(claim?.SupportingDocPath) ? "No file chosen" : 
+                          System.IO.Path.GetFileName(claim.SupportingDocPath))
+                    </span>
                 </div>
+                @if (!string.IsNullOrEmpty(claim?.SupportingDocPath))
+                {
+                    <p class="note">Note: Upload a new file or the previous file will be used.</p>
+                }
             </div>
 
             <!-- Comments -->
             <div class="form-group">
                 <label for="comments">Comments (Optional)</label>
-                <textarea id="comments" name="comments" rows="4" placeholder="Add any relevant notes..."></textarea>
+                <textarea id="comments" name="comments" rows="4" 
+                          placeholder="Add any relevant notes...">@(claim?.Comments ?? "")</textarea>
             </div>
 
-            <!-- Claim Total, feature implemented -->
+            <!-- Claim Total -->
             <div class="form-total">
-                <p><strong>Claim Total:</strong> R<span id="claimTotal">0.00</span></p>
+                <p><strong>Claim Total:</strong> R<span id="claimTotal">@(claim?.Total.ToString("0.00") ?? "0.00")</span></p>
             </div>
 
             <!-- Submit Button -->
             <div class="form-actions">
-                <button type="submit" class="btn-submit">Submit Claim</button>
+                <button type="submit" class="btn-submit">@(claim != null ? "Resubmit Claim" : "Submit Claim")</button>
             </div>
         </form>
     </div>
 </div>
 
-@* this script, in real time, calculates the claim total based on hours worked and a fixed rate of R350 per hour *@
 @section Scripts {
     <script>
         const rate = 350;
         const hoursInput = document.getElementById('hours');
         const totalDisplay = document.getElementById('claimTotal');
 
-        hoursInput.addEventListener('input', function() {
+        function updateTotal() {
             const hours = parseFloat(hoursInput.value) || 0;
             totalDisplay.textContent = (hours * rate).toFixed(2);
-        });
+        }
+
+        hoursInput.addEventListener('input', updateTotal);
+        // Update total on page load for resubmissions
+        updateTotal();
     </script>
 }
