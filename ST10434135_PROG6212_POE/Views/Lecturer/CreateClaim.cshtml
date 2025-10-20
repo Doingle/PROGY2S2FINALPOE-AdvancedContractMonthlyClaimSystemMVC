@@ -46,10 +46,11 @@
 
             <!-- Supporting Document -->
             <div class="form-group upload-group">
-                <label for="supportingDocs">Upload Supporting Document</label>
+                <label for="supportingDocs">Upload Supporting Document (Max 5MB)</label>
                 <div class="upload-wrapper">
                     <input type="file" id="supportingDocs" name="supportingDocs" hidden
-                           onchange="document.getElementById('file-name').textContent = this.files.length > 0 ? this.files[0].name : 'No file chosen'" />
+                           accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
+                           onchange="validateFile(this)" />
                     <button type="button" class="btn-upload" onclick="document.getElementById('supportingDocs').click()">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -66,6 +67,8 @@
                 {
                     <p class="note">Note: Upload a new file or the previous file will be used.</p>
                 }
+                <p class="file-info">Accepted formats: PDF, Word, Excel, PNG, JPG (Max 5MB)</p>
+                <p id="file-error" class="file-error" style="display: none; color: #dc3545;"></p>
             </div>
 
             <!-- Comments -->
@@ -93,10 +96,52 @@
         const rate = 350;
         const hoursInput = document.getElementById('hours');
         const totalDisplay = document.getElementById('claimTotal');
+        const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
 
         function updateTotal() {
             const hours = parseFloat(hoursInput.value) || 0;
             totalDisplay.textContent = (hours * rate).toFixed(2);
+        }
+
+        function validateFile(input) {
+            const fileError = document.getElementById('file-error');
+            const fileName = document.getElementById('file-name');
+            const submitButton = document.querySelector('.btn-submit');
+            
+            if (input.files.length > 0) {
+                const file = input.files[0];
+                const allowedTypes = [
+                    'application/pdf',
+                    'application/msword',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    'application/vnd.ms-excel',
+                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    'image/png',
+                    'image/jpeg'
+                ];
+
+                if (!allowedTypes.includes(file.type)) {
+                    fileError.textContent = 'Invalid file type. Please upload a PDF, Word, Excel, PNG, or JPG file.';
+                    fileError.style.display = 'block';
+                    fileName.textContent = 'No file chosen';
+                    input.value = '';
+                    submitButton.disabled = true;
+                    return;
+                }
+
+                if (file.size > maxFileSize) {
+                    fileError.textContent = 'File size exceeds 5MB limit. Please choose a smaller file.';
+                    fileError.style.display = 'block';
+                    fileName.textContent = 'No file chosen';
+                    input.value = '';
+                    submitButton.disabled = true;
+                    return;
+                }
+
+                fileError.style.display = 'none';
+                fileName.textContent = file.name;
+                submitButton.disabled = false;
+            }
         }
 
         hoursInput.addEventListener('input', updateTotal);

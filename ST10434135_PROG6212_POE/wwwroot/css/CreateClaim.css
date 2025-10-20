@@ -176,3 +176,19 @@ body {
     max-width: 300px; /* prevents it from breaking layout */
 }
 
+.file-info {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-top: 0.5rem;
+}
+
+.file-error {
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+
+.upload-group {
+    margin-bottom: 1.5rem;
+}
+
