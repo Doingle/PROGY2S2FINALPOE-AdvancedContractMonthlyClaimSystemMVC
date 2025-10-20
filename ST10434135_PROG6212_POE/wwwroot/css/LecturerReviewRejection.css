@@ -1,8 +1,14 @@
-﻿/* Page wrapper */
+﻿/* Add global font styles */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Page wrapper */
 .lecturer-reject-wrapper {
     max-width: 900px;
     margin: 40px auto;
     padding: 20px;
+    font-size: 14px; 
 }
 
 /* Return to dashboard button */
@@ -36,10 +42,12 @@
     .lecturer-reject-card h2 {
         margin-bottom: 10px;
         color: #2e4f4f;
+        font-size: 1.5rem;
+        font-weight: 600;
     }
 
 .subheading {
-    font-size: 14px;
+    font-size: 0.875rem; /* 14px */
     color: #888;
     margin-bottom: 20px;
 }
@@ -64,7 +72,7 @@
     .claim-details-table th, .claim-details-table td {
         padding: 12px 15px;
         text-align: center;
-        font-size: 14px;
+        font-size: 0.875rem; /* 14px */
         border-bottom: 1px solid #eee;
     }
 
@@ -84,8 +92,8 @@
 .status {
     padding: 5px 10px;
     border-radius: 8px;
-    font-weight: bold;
-    font-size: 13px;
+    font-weight: 600;
+    font-size: 0.8125rem; /* 13px */
     color: #fff;
 }
 
@@ -111,18 +119,18 @@
         border-radius: 8px;
     }
 
-/* Resubmit button */
-.btn-resubmit {
-    padding: 0.75rem 1.5rem;
-    background-color: #93E9BE; /* seafoam */
-    color: #fff;
-    font-weight: bold;
-    border: none;
-    border-radius: 0.5rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-    .btn-resubmit:hover {
-        background-color: #66d1a8;
+    /* Resubmit button */
+    .btn-resubmit {
+        padding: 0.75rem 1.5rem;
+        background-color: #93E9BE; /* seafoam */
+        color: #fff;
+        font-weight: bold;
+        border: none;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
     }
+
+        .btn-resubmit:hover {
+            background-color: #66d1a8;
+        }
