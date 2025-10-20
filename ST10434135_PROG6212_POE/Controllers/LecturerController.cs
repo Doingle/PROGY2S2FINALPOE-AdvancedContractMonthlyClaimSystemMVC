@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using ST10434135_PROG6212_POE.Data;
 using ST10434135_PROG6212_POE.Models;
 
@@ -28,12 +29,11 @@ namespace ST10434135_PROG6212_POE.Controllers
                 _context.SaveChanges();
             }
 
-            //this var gets all claims for the logged in lecturer
             var claims = _context.Claims
+                .Include(c => c.Lecturer)
                 .Where(c => c.LecturerId == lecturer.LecturerId)
                 .ToList();
 
-            //this viewBag gets the 3 most recent claims for display on dashboard
             ViewBag.RecentClaims = claims
                 .OrderByDescending(c => c.DateSubmitted)
                 .Take(3)
@@ -128,10 +128,19 @@ namespace ST10434135_PROG6212_POE.Controllers
         }
 
         //--------------------------------------------------------------------------------------------------
-        //this IActionResult displays the claim details for a specific claim ( scaffolded view for now)
-        public IActionResult LecturerReviewRejection()
+        //this IActionResult displays the claim details for a specific claim
+        public async Task<IActionResult> LecturerReviewRejection(int id)
         {
-            return View();
+            var claim = await _context.Claims
+                .Include(c => c.Lecturer)
+                .FirstOrDefaultAsync(c => c.ClaimId == id);
+
+            if (claim == null || claim.Status != "Rejected")
+            {
+                return NotFound();
+            }
+
+            return View("LecturerReviewRejection", claim);
         }
     }
 }

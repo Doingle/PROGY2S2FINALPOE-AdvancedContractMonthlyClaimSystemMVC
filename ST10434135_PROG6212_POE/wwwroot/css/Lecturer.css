@@ -146,6 +146,11 @@ body {
         border-bottom: none;
     }
 
+    /* Adjust table cell padding for the button */
+    .claims-table td:last-child {
+        padding: 8px 15px;
+        white-space: nowrap;
+    }
 /* Status Tags */
 .status {
     padding: 5px 10px;
@@ -170,6 +175,24 @@ body {
     .status.rejected {
         background-color: #f44336; /* red */
     }
+/* View Rejection Button */
+.btn-view-rejection {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    background-color: #f44336; /* matches status.rejected color */
+    color: #ffffff;
+    border: none;
+}
+
+.btn-view-rejection:hover {
+    background-color: #d32f2f;
+    transform: translateY(-1px);
+}
 
 /* View All Link */
 .view-all {

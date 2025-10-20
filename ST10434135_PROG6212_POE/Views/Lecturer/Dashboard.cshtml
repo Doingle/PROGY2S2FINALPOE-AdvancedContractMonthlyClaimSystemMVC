@@ -57,10 +57,9 @@
                     <th>Hours</th>
                     <th>Status</th>
                     <th>Total</th>
+                    <th>Actions</th>  <!-- Add new column for actions -->
                 </tr>
             </thead>
-
-            @* sample claim data rows replaced with dynamic data *@
             <tbody>
                 @foreach (var claim in ViewBag.RecentClaims ?? new List<ST10434135_PROG6212_POE.Models.Claim>())
                 {
@@ -70,10 +69,16 @@
                         <td>@claim.HoursWorked</td>
                         <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
                         <td>R@(claim.Total)</td>
+                        <td>
+                            @if (claim.Status == "Rejected")
+                            {
+                                <a href="@Url.Action("LecturerReviewRejection", "Lecturer", new { id = claim.ClaimId })" 
+                                   class="btn-view-rejection">View Reason for Rejection</a>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>
-
         </table>
     </div>
 </div>

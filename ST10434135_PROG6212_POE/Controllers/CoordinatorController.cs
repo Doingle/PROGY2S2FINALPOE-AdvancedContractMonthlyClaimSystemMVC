@@ -63,9 +63,17 @@ namespace ST10434135_PROG6212_POE.Controllers
             }
 
             claim.Status = "Rejected";
-            claim.Comments = $"Rejection Reason: {reason}\n{comments}";
-
+            
+            // Format the comments to separate reason and additional comments
+            var formattedComments = $"Rejection Reason: {reason}";
+            if (!string.IsNullOrEmpty(comments))
+            {
+                formattedComments += $"\n{comments}";
+            }
+            
+            claim.Comments = formattedComments;
             await _context.SaveChangesAsync();
+            
             return RedirectToAction(nameof(ClaimReview));
         }
 

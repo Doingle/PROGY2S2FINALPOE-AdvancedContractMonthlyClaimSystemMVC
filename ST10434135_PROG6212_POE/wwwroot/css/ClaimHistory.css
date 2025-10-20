@@ -1,5 +1,4 @@
-﻿
-/*this file is responsible for styling the ClaimHistory page for lecturers. It includes styles for the main card, table, filter dropdown, and tooltip.
+﻿/*this file is responsible for styling the ClaimHistory page for lecturers. It includes styles for the main card, table, filter dropdown, and tooltip.
 
     it provides lecturers with the ability to:
     - View a list of their claim history in a clean, organized table format.
@@ -113,6 +112,12 @@ body {
         border-bottom: none;
     }
 
+    /* Adjust table cell padding for the button */
+    .claims-table td:last-child {
+        padding: 8px 15px;
+        white-space: nowrap;
+    }
+
 /* table-container - this container handles making the table scrollable by setting max height and overflow */
 .table-container {
     max-height: 500px;
@@ -157,6 +162,26 @@ body {
     .status.rejected {
         background-color: #f44336;
     }
+
+/* View Rejection Button */
+.btn-view-rejection {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    background-color: #f44336; /* matches status.rejected color */
+    color: #ffffff;
+    border: none;
+    box-shadow: 0px 2px 6px rgba(0,0,0,0.15);
+}
+
+.btn-view-rejection:hover {
+    background-color: #d32f2f;
+    transform: translateY(-1px);
+}
 
 /* status-guide-container - this container handles positioning for the tooltip guide by using relative and inline-block display */
 .status-guide-container {

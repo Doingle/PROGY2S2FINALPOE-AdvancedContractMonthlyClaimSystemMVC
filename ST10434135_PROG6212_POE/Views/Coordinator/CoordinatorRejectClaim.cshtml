@@ -18,7 +18,8 @@
         <h2>Reject Claim</h2>
         <p class="subheading">Provide a reason and optional comments for rejecting this claim</p>
 
-        <form method="post" asp-controller="Coordinator" asp-action="CoordinatorRejectClaim">
+        <!-- Update the form section -->
+        <form method="post" asp-controller="Coordinator" asp-action="CoordinatorRejectClaim" onsubmit="return validateForm()">
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@ViewBag.ClaimId" />
 
@@ -27,9 +28,9 @@
                 <label for="reason">Reason for Rejection:</label>
                 <select id="reason" name="reason" required>
                     <option value="">--Select a reason--</option>
-                    <option value="incorrect_hours">Incorrect Hours</option>
-                    <option value="missing_documentation">Missing Documentation</option>
-                    <option value="other">Other</option>
+                    <option value="Incorrect Hours">Incorrect Hours</option>
+                    <option value="Missing Documentation">Missing Documentation</option>
+                    <option value="Other">Other</option>
                 </select>
             </div>
 
@@ -44,3 +45,16 @@
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function validateForm() {
+            const reason = document.getElementById('reason').value;
+            if (!reason) {
+                alert('Please select a reason for rejection');
+                return false;
+            }
+            return true;
+        }
+    </script>
+}

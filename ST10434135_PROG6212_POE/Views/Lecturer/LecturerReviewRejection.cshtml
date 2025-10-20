@@ -1,4 +1,6 @@
-﻿@{
+﻿@model ST10434135_PROG6212_POE.Models.Claim
+
+@{
     ViewData["Title"] = "Rejected Claim Review";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
@@ -8,10 +10,9 @@
 }
 
 <div class="lecturer-reject-wrapper">
-
     <!-- Return to dashboard -->
     <div class="return-dashboard">
-        <a href="/Lecturer/Dashboard" class="btn-return">Return to Dashboard</a>
+        <a href="@Url.Action("Dashboard", "Lecturer")" class="btn-return">Return to Dashboard</a>
     </div>
 
     <!-- Main card -->
@@ -34,12 +35,12 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>001</td>
-                        <td>2025-09-01</td>
-                        <td>40</td>
-                        <td>Computer Science 101</td>
-                        <td><span class="status rejected">Rejected</span></td>
-                        <td>R400</td>
+                        <td>@Model.ClaimId</td>
+                        <td>@Model.DateSubmitted.ToShortDateString()</td>
+                        <td>@Model.HoursWorked</td>
+                        <td>@Model.Subject</td>
+                        <td><span class="status rejected">@Model.Status</span></td>
+                        <td>R@(Model.Total)</td>
                     </tr>
                 </tbody>
             </table>
@@ -47,11 +48,29 @@
 
         <!-- Rejection reason -->
         <div class="rejection-reason">
-            <label>Reason for Rejection:</label>
-            <p>Incorrect hours submitted. Please correct and resubmit.</p>
+            @{
+                var rejectionDetails = Model.Comments?.Split('\n', 2);
+                var reason = rejectionDetails?[0].Replace("Rejection Reason: ", "");
+                var comments = rejectionDetails?.Length > 1 ? rejectionDetails[1] : null;
+            }
+            
+            <div class="reason-section">
+                <label>Reason for Rejection:</label>
+                <p>@reason</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(comments))
+            {
+                <div class="comments-section">
+                    <label>Additional Comments:</label>
+                    <p>@comments</p>
+                </div>
+            }
         </div>
 
         <!-- Resubmit button -->
-        <button type="button" class="btn-resubmit">Resubmit Claim</button>
+        <a href="@Url.Action("SubmitClaim", "Lecturer", new { resubmitClaimId = Model.ClaimId })" class="btn-resubmit">
+            Resubmit Claim
+        </a>
     </div>
 </div>

@@ -59,7 +59,7 @@
                             <td>@claim.HoursWorked</td>
                             <td>@claim.Subject</td>
                             <td>@claim.Lecturer.Name</td>
-                            <td>R@claim.Total</td>
+                            <td>R@(claim.Total)</td>
                             <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
                             <td>
                                 @if (claim.Status == "Submitted")
