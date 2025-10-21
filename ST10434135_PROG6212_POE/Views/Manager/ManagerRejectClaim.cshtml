@@ -8,10 +8,9 @@
 }
 
 <div class="reject-claim-wrapper">
-
     <!-- Return to dashboard -->
     <div class="return-dashboard">
-        <a href="/Manager/ClaimReview" class="btn-return">Return to Dashboard</a>
+        <a href="@Url.Action("ClaimReview", "Manager")" class="btn-return">Return to Dashboard</a>
     </div>
 
     <!-- Main card -->
@@ -19,23 +18,32 @@
         <h2>Reject Claim</h2>
         <p class="subheading">Provide a reason and optional comments for rejecting this claim</p>
 
-        <form method="post" action="#">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["Error"]
+            </div>
+        }
+
+        <form method="post" asp-controller="Manager" asp-action="ManagerRejectClaim">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@ViewBag.ClaimId" />
 
             <!-- Select reason for rejection -->
             <div class="form-group">
-                <label for="reasonSelect">Reason for Rejection:</label>
-                <select id="reasonSelect" required>
+                <label for="reason">Reason for Rejection:</label>
+                <select id="reason" name="reason" required>
                     <option value="">--Select a reason--</option>
-                    <option value="incorrect_hours">Incorrect Hours</option>
-                    <option value="missing_documentation">Missing Documentation</option>
-                    <option value="other">Other</option>
+                    <option value="Incorrect Hours">Incorrect Hours</option>
+                    <option value="Missing Documentation">Missing Documentation</option>
+                    <option value="Other">Other</option>
                 </select>
             </div>
 
             <!-- Comments box -->
             <div class="form-group">
                 <label for="comments">Comments (optional):</label>
-                <textarea id="comments" placeholder="Add additional comments..." rows="5"></textarea>
+                <textarea id="comments" name="comments" placeholder="Add additional comments..." rows="5"></textarea>
             </div>
 
             <!-- Submit button -->
@@ -43,3 +51,16 @@
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Add client-side validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const reason = document.getElementById('reason').value;
+            if (!reason) {
+                e.preventDefault();
+                alert('Please select a reason for rejection');
+            }
+        });
+    </script>
+}

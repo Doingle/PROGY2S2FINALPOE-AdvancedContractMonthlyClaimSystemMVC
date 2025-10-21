@@ -87,56 +87,74 @@ namespace ST10434135_PROG6212_POE.Controllers
         public async Task<IActionResult> CreateClaim([FromForm] int hours, [FromForm] string subject, 
             [FromForm] IFormFile supportingDocs, [FromForm] string comments, [FromForm] int? resubmitClaimId = null)
         {
-            var lecturer = _context.Lecturers.FirstOrDefault();
-            if (lecturer == null)
+            try
             {
-                return RedirectToAction("Dashboard");
-            }
-
-            string filePath = null;
-
-            // If this is a resubmission, get the original claim's file path
-            if (resubmitClaimId.HasValue)
-            {
-                var originalClaim = await _context.Claims.FindAsync(resubmitClaimId.Value);
-                filePath = originalClaim?.SupportingDocPath; // Use the original file path as fallback
-            }
-
-            // If a new file is uploaded, process it
-            if (supportingDocs != null)
-            {
-                var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
-                if (!Directory.Exists(uploadDir))
-                    Directory.CreateDirectory(uploadDir);
-
-                filePath = Path.Combine("/uploads", Path.GetFileName(supportingDocs.FileName));
-                using (var stream = new FileStream(Path.Combine(uploadDir, Path.GetFileName(supportingDocs.FileName)), FileMode.Create))
+                var lecturer = _context.Lecturers.FirstOrDefault();
+                if (lecturer == null)
                 {
-                    await supportingDocs.CopyToAsync(stream);
+                    TempData["Error"] = "Lecturer not found. Please try again.";
+                    return RedirectToAction("Dashboard");
                 }
+
+                string filePath = null;
+
+                // If this is a resubmission, get the original claim's file path
+                if (resubmitClaimId.HasValue)
+                {
+                    var originalClaim = await _context.Claims.FindAsync(resubmitClaimId.Value);
+                    filePath = originalClaim?.SupportingDocPath; // Use the original file path as fallback
+                }
+
+                // If a new file is uploaded, process it
+                if (supportingDocs != null)
+                {
+                    var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+                    if (!Directory.Exists(uploadDir))
+                        Directory.CreateDirectory(uploadDir);
+
+                    filePath = Path.Combine("/uploads", Path.GetFileName(supportingDocs.FileName));
+                    using (var stream = new FileStream(Path.Combine(uploadDir, Path.GetFileName(supportingDocs.FileName)), FileMode.Create))
+                    {
+                        await supportingDocs.CopyToAsync(stream);
+                    }
+                }
+
+                // If no file path is available (neither original nor new upload), use a default value
+                if (string.IsNullOrEmpty(filePath))
+                {
+                    filePath = "/uploads/no-document.pdf"; // Use a default value or handle as needed
+                }
+
+                var claim = new Claim
+                {
+                    LecturerId = lecturer.LecturerId,
+                    HoursWorked = hours,
+                    Subject = subject,
+                    Comments = comments ?? "", // Handle null comments by using empty string
+                    SupportingDocPath = filePath,
+                    Total = hours * lecturer.HourlyRate,
+                    Status = "Submitted"
+                };
+
+                _context.Claims.Add(claim);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Claim submitted successfully!";
+                return RedirectToAction("ClaimHistory");
             }
-
-            // If no file path is available (neither original nor new upload), use a default value
-            if (string.IsNullOrEmpty(filePath))
+            catch (Exception ex)
             {
-                filePath = "/uploads/no-document.pdf"; // Use a default value or handle as needed
+                // Log the error here if you have logging implemented
+                ModelState.AddModelError("", "An error occurred while submitting your claim. Please try again.");
+                
+                // If this was a resubmission, get the original claim for form repopulation
+                if (resubmitClaimId.HasValue)
+                {
+                    var originalClaim = await _context.Claims.FindAsync(resubmitClaimId.Value);
+                    ViewBag.ResubmitClaim = originalClaim;
+                }
+                
+                return View();
             }
-
-            var claim = new Claim
-            {
-                LecturerId = lecturer.LecturerId,
-                HoursWorked = hours,
-                Subject = subject,
-                Comments = comments,
-                SupportingDocPath = filePath,
-                Total = hours * lecturer.HourlyRate,
-                Status = "Submitted"
-            };
-
-            _context.Claims.Add(claim);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction("ClaimHistory");
         }
 
 

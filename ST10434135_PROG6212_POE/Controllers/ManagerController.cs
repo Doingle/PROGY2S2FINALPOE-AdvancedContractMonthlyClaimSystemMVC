@@ -71,6 +71,49 @@ namespace ST10434135_PROG6212_POE.Controllers
             return View();
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ManagerRejectClaim(int id)
+        {
+            var claim = await _context.Claims
+                .Include(c => c.Lecturer)
+                .FirstOrDefaultAsync(c => c.ClaimId == id);
+
+            if (claim == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.ClaimId = id;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ManagerRejectClaim(int id, string reason, string comments)
+        {
+            var claim = await _context.Claims.FindAsync(id);
+            
+            if (claim == null)
+            {
+                return NotFound();
+            }
+
+            claim.Status = "Rejected";
+            
+            // Format the comments to separate reason and additional comments
+            var formattedComments = $"Rejection Reason: {reason}";
+            if (!string.IsNullOrEmpty(comments))
+            {
+                formattedComments += $"\n{comments}";
+            }
+            
+            claim.Comments = formattedComments;
+            await _context.SaveChangesAsync();
+            
+            TempData["Success"] = "Claim rejected successfully.";
+            return RedirectToAction(nameof(ClaimReview));
+        }
+
         [HttpPost]
         public async Task<IActionResult> ApproveClaim(int id)
         {

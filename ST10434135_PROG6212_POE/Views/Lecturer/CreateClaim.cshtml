@@ -6,7 +6,9 @@
 
     It is linked to a CSS file for styling, which should be created separately to enhance the visual appeal and usability of the form.
 *@
-
+@using System.Linq
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@model ST10434135_PROG6212_POE.Models.Claim
 @{
     ViewData["Title"] = ViewBag.ResubmitClaim != null ? "Resubmit Claim" : "Create New Claim";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -19,6 +21,35 @@
 
 <div class="create-claim-wrapper">
     <div class="create-claim-card">
+        @if (!string.IsNullOrEmpty(TempData["Success"]?.ToString()))
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(TempData["Error"]?.ToString()))
+        {
+            <div class="alert alert-danger">
+                @TempData["Error"]
+            </div>
+        }
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach (var modelStateEntry in ViewData.ModelState.Values)
+                    {
+                        foreach (var error in modelStateEntry.Errors)
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    }
+                </ul>
+            </div>
+        }
+
         <h2>@(claim != null ? "Resubmit Claim" : "Create New Claim")</h2>
         <p class="subheading">@(claim != null ? "Please update the claim details below." : "Please fill in the details below to submit your claim.")</p>
 
