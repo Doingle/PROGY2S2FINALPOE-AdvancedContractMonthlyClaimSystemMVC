@@ -39,11 +39,11 @@ body {
 
     .welcome-card h2 {
         margin: 0 0 10px;
-        color: #2e4f4f;
+        color: #1a3836;  
     }
 
 .subheading {
-    color: #888;
+    color: #4d5d5c;  
     margin-bottom: 20px;
 }
 
@@ -64,25 +64,28 @@ body {
     transition: all 0.3s ease;
 }
 
-    /* Updated to seafoam */
+    /* seafoam button colour - contrast increased */
     .btn-action.primary {
-        background-color: #93E9BE; /* seafoam */
+        background-color: #2e8b73;  
         color: #ffffff;
         border: none;
     }
 
         .btn-action.primary:hover {
-            background-color: #2e8b73;
+            background-color: #236b58;  
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
         }
 
     .btn-action.secondary {
         background-color: #ffffff;
-        color: #93E9BE;
-        border: 2px solid #93E9BE;
+        color: #2e8b73;  
+        border: 2px solid #2e8b73;
     }
 
         .btn-action.secondary:hover {
-            background-color: #e6f5f0;
+            background-color: #f0f7f5;
+            color: #236b58;
+            border-color: #236b58;
         }
 
 /* Quick Stats */
@@ -109,10 +112,8 @@ body {
     }
 
     .stat-card p {
-        font-size: 20px;
+        color: #2e8b73;  
         font-weight: bold;
-        color: #93E9BE;
-        margin: 0;
     }
 
 /* Claims Section */
@@ -138,8 +139,9 @@ body {
     }
 
     .claims-table th {
-        background: #f9f9f9;
-        color: #2e4f4f;
+        background: #f0f7f5;  
+        color: #1a3836;  
+        font-weight: 600;
     }
 
     .claims-table tr:last-child td {
@@ -161,19 +163,19 @@ body {
 }
 
     .status.pending {
-        background-color: #ff9800; /* orange */
+        background-color: #e67e00;  
     }
 
     .status.submitted {
-        background-color: #2196f3; /* blue */
+        background-color: #0d47a1;  
     }
 
     .status.approved {
-        background-color: #4caf50; /* green */
+        background-color: #2e7d32;  
     }
 
     .status.rejected {
-        background-color: #f44336; /* red */
+        background-color: #c62828; 
     }
 /* View Rejection Button */
 .btn-view-rejection {
@@ -184,7 +186,7 @@ body {
     font-size: 14px;
     text-decoration: none;
     transition: all 0.3s ease;
-    background-color: #f44336; /* matches status.rejected color */
+    background-color: #f44336; 
     color: #ffffff;
     border: none;
 }
@@ -202,13 +204,13 @@ body {
 
     .view-all a {
         text-decoration: none;
-        color: #93E9BE;
+        color: #2e8b73;  
         font-weight: bold;
         transition: color 0.3s ease;
     }
 
         .view-all a:hover {
-            color: #2e8b73;
+            color: #236b58;  
         }
 /* User Profile */
 .user-profile {
@@ -234,12 +236,12 @@ body {
 }
 
 .user-name {
-    font-weight: 500;
-    color: #212529;
+    color: #1a3836;  
+    font-weight: 600;
 }
 
 .user-role {
-    color: #6c757d;
+    color: #4d5d5c;  
     font-size: 0.875rem;
     border-left: 1px solid #dee2e6;
     padding-left: 0.5rem;

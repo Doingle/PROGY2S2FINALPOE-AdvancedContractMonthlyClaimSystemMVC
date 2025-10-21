@@ -15,63 +15,56 @@
 /* Dashboard Header */
 .dashboard-header h2 {
     margin: 0 0 5px;
-    color: #2e4f4f;
+    color: #1a3836;  
 }
 
 .subheading {
-    font-size: 14px;
-    color: #888;
+    color: #4d5d5c; 
     margin-bottom: 20px;
 }
 
 /* Stats Section */
 .stats-section {
     display: flex;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
+    justify-content: space-between;
+    margin: 2rem 0;
+    gap: 20px;
 }
 
 .stat-card {
-    background: #ffffff;
-    border-radius: 15px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    padding: 20px;
     flex: 1;
-    text-align: center;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0px 3px 8px rgba(0,0,0,0.08);
+    padding: 20px;
 }
 
     .stat-card h3 {
         margin: 0 0 10px;
-        color: #2e4f4f;
+        color: #1a3836;  
     }
 
     .stat-card p {
         font-size: 1.5rem;
         font-weight: bold;
-        color: #93E9BE; 
+        color: #2e8b73;  
     }
 
 /* Claims Card */
 .claims-card {
     background: #ffffff;
-    border-radius: 15px;
-    padding: 30px;
-    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    box-shadow: 0px 3px 8px rgba(0,0,0,0.08);
 }
 
     .claims-card h3 {
         margin-bottom: 20px;
-        color: #2e4f4f;
+        color: #1a3836;  
     }
 
-/* Table Wrapper */
-.table-container {
-    max-height: 400px;
-    overflow-y: auto;
-    margin-bottom: 1.5rem;
-}
-
-/* Claims Table */
+/* Table Styles */
 .claims-table {
     width: 100%;
     border-collapse: collapse;
@@ -86,36 +79,48 @@
     }
 
     .claims-table th {
-        background: #f9f9f9;
-        color: #2e4f4f;
+        background: #f0f7f5;
+        color: #1a3836;
+        font-weight: 600;
         position: sticky;
         top: 0;
         z-index: 2;
     }
 
-/* Status Tags */
+/* Table Wrapper */
+.table-container {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 1.5rem;
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+/* Status Tags - Improved Contrast */
 .status {
     padding: 5px 10px;
     border-radius: 8px;
-    font-weight: bold;
+    font-weight: 600;
     font-size: 13px;
     color: #fff;
 }
 
     .status.pending {
-        background-color: #ff9800;
+        background-color: #e67e00;  
     }
 
     .status.submitted {
-        background-color: #2196f3;
+        background-color: #0d47a1;  
     }
 
     .status.approved {
-        background-color: #4caf50;
+        background-color: #2e7d32;  
     }
 
     .status.rejected {
-        background-color: #f44336;
+        background-color: #c62828;  
     }
 
 /* Action Buttons */
@@ -131,67 +136,57 @@
 }
 
 .btn-approve {
-    background-color: #93E9BE;
-    color: #fff;
+    background-color: #2e8b73; 
+    color: #ffffff;
 }
 
     .btn-approve:hover {
-        background-color: #66d1a8;
+        background-color: #236b58;  
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
     }
 
 .btn-reject {
-    background-color: #ef4444;
+    background-color: #c62828;  
     color: #fff;
 }
 
     .btn-reject:hover {
-        background-color: #dc2626;
+        background-color: #b71c1c;
     }
 
 .btn-view-all {
-    background-color: #93E9BE;
-    color: #fff;
-    width: 200px;
-    margin: 0 auto;
-    display: block;
+    display: inline-block;
+    padding: 1rem 2rem;
+    background-color: #2e8b73;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+    text-align: center;
 }
 
     .btn-view-all:hover {
-        background-color: #66d1a8;
+        background-color: #236b58;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        transform: translateY(-2px);
     }
 
-/* User Profile Section */
-.user-profile {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    z-index: 1000;
-}
-
-.user-info {
+/* View All Button Container */
+.view-all-btn-container {
+    text-align: center;
+    margin-top: 2rem;
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    background-color: #f8f9fa;
-    padding: 0.5rem 1rem;
-    border-radius: 2rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    justify-content: center;
 }
 
-.user-info i {
-    font-size: 1.5rem;
-    color: #6c757d;
-}
-
+/* Update User Profile styles */
 .user-name {
-    font-weight: 500;
-    color: #212529;
+    color: #1a3836;
+    font-weight: 600;
 }
 
 .user-role {
-    color: #6c757d;
-    font-size: 0.875rem;
-    border-left: 1px solid #dee2e6;
-    padding-left: 0.5rem;
-    margin-left: 0.5rem;
+    color: #4d5d5c;
 }
