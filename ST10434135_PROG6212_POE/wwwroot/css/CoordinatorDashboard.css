@@ -159,3 +159,39 @@
     .btn-view-all:hover {
         background-color: #66d1a8;
     }
+
+/* User Profile Section */
+.user-profile {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1000;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: #f8f9fa;
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.user-info i {
+    font-size: 1.5rem;
+    color: #6c757d;
+}
+
+.user-name {
+    font-weight: 500;
+    color: #212529;
+}
+
+.user-role {
+    color: #6c757d;
+    font-size: 0.875rem;
+    border-left: 1px solid #dee2e6;
+    padding-left: 0.5rem;
+    margin-left: 0.5rem;
+}

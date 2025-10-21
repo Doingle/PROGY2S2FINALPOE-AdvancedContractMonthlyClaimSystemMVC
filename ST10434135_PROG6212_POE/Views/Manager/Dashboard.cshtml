@@ -8,10 +8,19 @@
 }
 
 <div class="manager-dashboard-wrapper">
+    <!-- User Profile Section -->
+    <div class="user-profile">
+        <i class="fas fa-user-circle"></i>
+        <div class="user-info">
+            <span class="user-name">@User.Identity?.Name</span>
+            <span class="user-role">Manager</span>
+        </div>
+    </div>
 
+    <!-- Rest of the existing dashboard content -->
     <!-- Welcome Section -->
     <div class="dashboard-header">
-        <h2>Welcome, Manager Name</h2>
+        <h2>Welcome, @User.Identity?.Name</h2>
         <p class="subheading">Manager Dashboard</p>
     </div>
 

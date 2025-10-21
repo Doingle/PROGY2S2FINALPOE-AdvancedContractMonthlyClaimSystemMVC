@@ -18,9 +18,18 @@
 }
 
 <div class="dashboard-wrapper">
+    <!-- User Profile Section -->
+    <div class="user-profile">
+        <i class="fas fa-user-circle"></i>
+        <div class="user-info">
+            <span class="user-name">@User.Identity?.Name</span>
+            <span class="user-role">Lecturer</span>
+        </div>
+    </div>
+
     <!-- Welcome Card -->
     <div class="welcome-card">
-        <h2>Welcome, Lecturer Name</h2>
+        <h2>Welcome, @User.Identity?.Name</h2>
         <p class="subheading">What would you like to do today?</p>
 
         <div class="action-buttons">
