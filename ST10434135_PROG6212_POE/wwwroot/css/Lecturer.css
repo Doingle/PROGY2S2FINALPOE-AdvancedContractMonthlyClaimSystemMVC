@@ -103,6 +103,9 @@ body {
     box-shadow: 0px 3px 8px rgba(0,0,0,0.08);
     padding: 20px;
     text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
     .stat-card h4 {
@@ -115,6 +118,19 @@ body {
         color: #2e8b73;  
         font-weight: bold;
     }
+
+/* Icon Styling */
+.stat-icon {
+    font-size: 1.5rem;
+    color: #2e8b73;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.claims-card h3 i, .claims-section h3 i {
+    margin-right: 0.5rem;
+    color: #2e8b73;
+}
 
 /* Claims Section */
 .claims-section h3 {
@@ -148,7 +164,7 @@ body {
         border-bottom: none;
     }
 
-    /* Adjust table cell padding for the button */
+    /* Adjusted table cell padding for the button */
     .claims-table td:last-child {
         padding: 8px 15px;
         white-space: nowrap;

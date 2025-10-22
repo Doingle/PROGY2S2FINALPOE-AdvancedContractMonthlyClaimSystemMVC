@@ -39,17 +39,19 @@
     </div>
 
     <!-- Quick Stats -->
-    <!-- Quick Stats -->
     <div class="stats-section">
         <div class="stat-card">
+            <i class="fas fa-money-bill-wave stat-icon"></i>
             <h4>Earnings This Month</h4>
             <p>R@(ViewBag.MonthlyEarnings?.ToString("N2") ?? "0.00")</p>
         </div>
         <div class="stat-card">
+            <i class="fas fa-clock stat-icon"></i>
             <h4>Pending Claims</h4>
             <p>@ViewBag.PendingClaims</p>
         </div>
         <div class="stat-card">
+            <i class="fas fa-file-alt stat-icon"></i>
             <h4>Claims Submitted</h4>
             <p>@ViewBag.TotalClaims</p>
         </div>
@@ -57,7 +59,7 @@
 
     <!-- Recent Claims -->
     <div class="claims-section">
-        <h3>Recent Claims</h3>
+        <h3><i class="fas fa-history"></i> Recent Claims</h3>
         <table class="claims-table">
             <thead>
                 <tr>
