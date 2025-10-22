@@ -1,28 +1,49 @@
 # Seafoam University CMCS
-### PROG6212 POE Part 1 | By ST10434135
+### PROG6212 POE Part 2 | By ST10434135
 
 ---
 
 ## 📑 Contents
 - 📖 Description  
-- 🚀 How to Run the Project  
+- 🚀 How to Run the Project
+- 🔐 Login Instructions 
 - 💻 Recommended Browser  
 - 🌟 Project Highlights  
 - 📂 References  
-- ⚠️ Important Note  
 
 ---
 
 ## 📖 Description
-The **Contract Monthly Claim System (CMCS)** is a GUI showcase designed for the PROG6212 POE Part 1. This project demonstrates a front end user interface for lecturers, programme coordinators, and academic managers to manage claims.  
+The Contract Monthly Claim System (CMCS) has been updated in Part 2 to include full functionality and backend integration alongside the GUI showcase. This application now allows lecturers, coordinators, and managers to perform real claim management tasks in a role-specific environment.
 
-The system allows:  
-- Lecturers to submit claims and upload supporting documents.  
-- Coordinators to review and approve claims.  
-- Managers to finalize approval or reject claims.  
-- Quick stats and tables to provide a snapshot of claims activity.  
+New and updated functionality includes:
 
-This stage (Part 1 POE) focuses purely on the **GUI showcase**. Functional navigation and backend logic are not yet implemented.  
+Lecturers can:
+
+- Create claims through a fully functional form.
+- Upload supporting documents with file type and size validation.
+- View submitted claims and their current status.
+- See the reason for any rejected claims.
+- Monitor live stats about their claims in the quick stats section on the dashboard.
+- Navigational links between views now work.
+- Data Binding: All claim data is bound to a SQLite database using a data model (AppDbContext).
+
+Coordinators can:
+
+- View real claim data.
+- Approve claims (status becomes Pending) or reject claims.
+
+Managers can:
+
+- Accept pending claims (status becomes Approved).
+- Reject claims with a reason dropdown and comments form, which lecturers can view.
+
+GUI Enhancements:
+
+- Super basic login functionality to showcase user roles.
+- A logged-in indicator shows the current user account in the top-right corner of dashboards.
+- Contrast increased for accessibility (darker seafoam theme).
+- Font Awesome icons added to visually indicate hierarchical importance.  
 
 ---
 
@@ -39,32 +60,23 @@ This stage (Part 1 POE) focuses purely on the **GUI showcase**. Functional navig
 
    3.1 Accessing specific pages for preview:
    
-   Since navigation links are non-functional in this stage:
+  if you wish to inspect specific views straight away:
    -Open the Solution Explorer in Visual Studio.
    -Expand the Views folder for your role (Lecturer, Coordinator, Manager).
    -Right-click on a .cshtml file (e.g., Dashboard.cshtml) and select View in Browser.
 
-   OR
+## 🔐 Login Instructions:
 
-   Use your browser address bar to navigate to any one of the views:
+To access a specific view, use the following credentials:
 
-   (prefix the address with your local address visible in the addressbar when viewing the login page)
+Role	Username	Password:
+Lecturer:	Lecturer	12345
+Coordinator:	Coordinator	12345
+Manager:	Manager	12345
 
-   Lecturer:
-•	Dashboard: /Lecturer/Dashboard
-•	All Claims: /Lecturer/ClaimHistory
-•	Create a Claim: /Lecturer/CreateClaim
-•	Review a Rejected Claim: /Lecturer/LecturerReviewRejection
-Coordinator:
-•	Dashboard: /Coordinator/Dashboard
-•	Claim Review: /Coordinator/ClaimReview
-•	Other views similar to manager view
-Manager:
-•	Dashboard: /Manager/Dashboard
-•	Claim Review: /Manager/ClaimReview
-•	Claim Details: /Manager/ManagerClaimDetails
-•	Reject Claim: /Manager/RejectClaim
+Alternatively, you can launch individual views directly from the file explorer if needed.
 
+---
 
 💻 Recommended Browser
 Google Chrome is recommended for the best display and layout rendering.
@@ -80,8 +92,3 @@ Google Chrome is recommended for the best display and layout rendering.
 📂 References
 - All references used in this project can be found in the file: /CODE REFERENCES/References.txt
 
-⚠️ Important Note
-This is the Part 1 POE GUI showcase stage.
-- Navigational links between pages do not work.
-- Use Visual Studio 2022 Solution Explorer to open and preview each page.
-- Backend functionality and data persistence are not yet implemented.
