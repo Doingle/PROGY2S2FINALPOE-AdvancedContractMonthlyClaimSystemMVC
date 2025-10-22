@@ -2,15 +2,15 @@
 
 REFERENCE LIST:
 
-1. themrsami (2025, September 17). Tooltip by themrsami. [online] Universe.io. Available at: https://uiverse.io/themrsami/ordinary-lion-95 [Accessed 17 Sep. 2025].
+1. themrsami, 2025. Tooltip by themrsami. [online] Universe.io. Available at: https://uiverse.io/themrsami/ordinary-lion-95 [Accessed 17 Sep. 2025].
 
 user for: WWWroot/CSS/Lecturer.css, Lines 167 - 187
 
-2. Howe, S. (September 17). Positioning Content. [online] Learn to Code HTML & CSS. Available at: https://learn.shayhowe.com/html-css/positioning-content/ [Accessed 17 Sep. 2025].
+2. Howe, S.  Positioning Content. [online] Learn to Code HTML & CSS. Available at: https://learn.shayhowe.com/html-css/positioning-content/ [Accessed 17 Sep. 2025].
 
 ‌used for: Most css files
 
-3. OpenAI. (2025, September 17). ChatGPT 5.0 LLM. Retrieved from ChatGPT: https://chatgpt.com/
+3. OpenAI. ChatGPT 5.0 LLM. Retrieved from ChatGPT: https://chatgpt.com/ [Accessed 17 September 2025]
 
 used for: Inspiration, debugging, code review, many css files
 
@@ -24,8 +24,21 @@ to ensure the originality of the code and project as a whole, to be made my own.
 
 POE PART 2:
 
-1. 
+1. ADesignerWhoCodes, 2025. How to use Font Awesome with HTML / CSS (2025 Edition). [Online] Available at: https://www.youtube.com/watch?v=mtA__aN2UJA [Accessed 22 October 2025].
 
-2. 
+used for: _Layout.cshtml, line 12, Font Awesome integration.
 
-3. 
+
+2. Khan, S. M. A., 2024. Create an ASP.NET Core Web API Project. [Online] Available at: https://www.c-sharpcorner.com/article/working-with-sql-lite-database-in-asp-net-core-web-api/ [Accessed 20 October 2025].
+
+used for ApplicationDbContext.cs, Lines 1 - 20 and Program.cs, Lines 9 - 10
+
+3. OpenAI. ChatGPT 5.0 LLM. Retrieved from ChatGPT: https://chatgpt.com/ [Accessed 22 October 2025]
+
+used for: Inspiration, debugging, instant code review, new css file design assistance.
+
+DECLERATION OF AI USAGE:
+I, the undersigned, hereby declare that I have utilized AI tools, specifically ChatGPT 5.0 LLM, to assist in the development of this code. 
+The AI was employed to generate code snippets, provide suggestions, and enhance the overall quality of my code. I affirm that I have reviewed 
+and tested all AI ggenerated content to ensure its accuracy and functionality within the context of my project. Where used modifications were made
+to ensure the originality of the code and project as a whole, to be made my own. Link to chat: https://chatgpt.com/share/68f8c20b-6014-800b-9756-00158fdc0d95

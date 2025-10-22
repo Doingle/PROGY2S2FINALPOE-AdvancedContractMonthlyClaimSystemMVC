@@ -85,8 +85,8 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
                 LecturerId = 1,
                 Subject = "Test Subject",
                 HoursWorked = 10,
-                Comments = "Initial Comments", // Add required field
-                SupportingDocPath = "/uploads/test.pdf", // Add required field
+                Comments = "Initial Comments", 
+                SupportingDocPath = "/uploads/test.pdf", 
                 Total = 3500M,
                 DateSubmitted = DateTime.Now
             };
