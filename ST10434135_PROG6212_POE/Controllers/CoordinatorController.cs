@@ -9,11 +9,11 @@ namespace ST10434135_PROG6212_POE.Controllers
     public class CoordinatorController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly SimpleClaimValidator _validator;
+        private readonly AutoClaimSystem _validator;
 
         //-------------------------------------------------------------------------------------------------------
         //constructor initializes coordinator controller with database access and validation service
-        public CoordinatorController(ApplicationDbContext context, SimpleClaimValidator validator)
+        public CoordinatorController(ApplicationDbContext context, AutoClaimSystem validator)
         {
             _context = context;
             _validator = validator;
@@ -30,7 +30,7 @@ namespace ST10434135_PROG6212_POE.Controllers
                 .Take(5)
                 .ToListAsync();
 
-            //add simple validation indicators for submitted claims
+            //added validation indicators for submitted claims
             var claimsWithValidation = new List<dynamic>();
             foreach (var claim in claims)
             {
@@ -166,7 +166,7 @@ namespace ST10434135_PROG6212_POE.Controllers
                 return NotFound();
             }
 
-            //simple validation before approval
+            //validae before approval
             var validation = await _validator.ValidateClaimAsync(claim);
             
             //update to pending status for manager review

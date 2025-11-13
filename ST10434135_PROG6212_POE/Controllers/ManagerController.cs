@@ -9,11 +9,11 @@ namespace ST10434135_PROG6212_POE.Controllers
     public class ManagerController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly SimpleClaimValidator _validator;
+        private readonly AutoClaimSystem _validator;
 
         //-------------------------------------------------------------------------------------------------------
         //constructor initializes manager controller with database access and validation service
-        public ManagerController(ApplicationDbContext context, SimpleClaimValidator validator)
+        public ManagerController(ApplicationDbContext context, AutoClaimSystem validator)
         {
             _context = context;
             _validator = validator;

@@ -33,7 +33,7 @@ used for: _Layout.cshtml, line 12, Font Awesome integration.
 
 used for ApplicationDbContext.cs, Lines 1 - 20 and Program.cs, Lines 9 - 10
 
-3. OpenAI. ChatGPT 5.0 LLM. Retrieved from ChatGPT: https://chatgpt.com/ [Accessed 22 October 2025]
+3. OpenAI ChatGPT 5.0 LLM. Retrieved from ChatGPT: https://chatgpt.com/ [Accessed 22 October 2025]
 
 used for: Inspiration, debugging, instant code review, new css file design assistance.
 
@@ -42,3 +42,14 @@ I, the undersigned, hereby declare that I have utilized AI tools, specifically C
 The AI was employed to generate code snippets, provide suggestions, and enhance the overall quality of my code. I affirm that I have reviewed 
 and tested all AI ggenerated content to ensure its accuracy and functionality within the context of my project. Where used modifications were made
 to ensure the originality of the code and project as a whole, to be made my own. Link to chat: https://chatgpt.com/share/68f8c20b-6014-800b-9756-00158fdc0d95
+
+
+POE PART 3:
+
+1. 
+
+2. 
+
+3. OpenAI ChatGPT 5.0 LLM. Retrieved from ChatGPT: https://chatgpt.com/ [Accessed 13 November 2025]
+
+Used for: Inspiration, debugging, instant code review, new view element and style design assistance, auto claim assesment implementation.

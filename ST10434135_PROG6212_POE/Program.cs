@@ -11,8 +11,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(options => 
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-//register the simple claim validator service
-builder.Services.AddScoped<SimpleClaimValidator>();
+//register the claim validator service
+builder.Services.AddScoped<AutoClaimSystem>();
 
 var app = builder.Build();
 

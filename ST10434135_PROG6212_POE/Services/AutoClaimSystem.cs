@@ -5,8 +5,8 @@ using ST10434135_PROG6212_POE.Data;
 namespace ST10434135_PROG6212_POE.Services
 {
     //-------------------------------------------------------------------------------------------------------
-    //simple automated claim validation service for processing claims with predefined business rules
-    public class SimpleClaimValidator
+    //automated claim validation service for processing claims with predefined business rules
+    public class AutoClaimSystem
     {
         private readonly ApplicationDbContext _context;
 
@@ -24,7 +24,7 @@ namespace ST10434135_PROG6212_POE.Services
 
         //-------------------------------------------------------------------------------------------------------
         //constructor initializes validator with database context
-        public SimpleClaimValidator(ApplicationDbContext context)
+        public AutoClaimSystem(ApplicationDbContext context)
         {
             _context = context;
         }
