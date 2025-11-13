@@ -1,27 +1,132 @@
-﻿@{
+﻿@model IEnumerable<ST10434135_PROG6212_POE.Models.Claim>
+@{
     ViewData["Title"] = "Manager Dashboard";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/ManagerDashboard.css" />
+    <style>
+        .automation-panel {
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .automation-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+        
+        .automation-button:hover {
+            background: #218838;
+        }
+        
+        .automation-button.secondary {
+            background: #6c757d;
+        }
+        
+        .automation-button.secondary:hover {
+            background: #5a6268;
+        }
+        
+        .validation-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .validation-auto { background: #28a745; }
+        .validation-review { background: #ffc107; }
+        .validation-manual { background: #fd7e14; }
+        .validation-high { background: #dc3545; }
+        
+        .auto-result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+        
+        .auto-result.success { background: #d4edda; color: #155724; }
+        .auto-result.error { background: #f8d7da; color: #721c24; }
+        
+        .priority-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .priority-item {
+            text-align: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .priority-value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .priority-high { color: #dc3545; }
+        .priority-medium { color: #ffc107; }
+        .priority-low { color: #28a745; }
+    </style>
 }
 
 <div class="manager-dashboard-wrapper">
     <!-- User Profile Section -->
     <div class="user-profile">
-        <i class="fas fa-user-circle"></i>
+        <i class="fas fa-user-tie"></i>
         <div class="user-info">
             <span class="user-name">@User.Identity?.Name</span>
-            <span class="user-role">Manager</span>
+            <span class="user-role">Academic Manager</span>
         </div>
     </div>
 
-    <!-- Rest of the existing dashboard content -->
     <!-- Welcome Section -->
     <div class="dashboard-header">
         <h2>Welcome, @User.Identity?.Name</h2>
-        <p class="subheading">Manager Dashboard</p>
+        <p class="subheading">Manager Dashboard - Final Approval & Quality Control</p>
+    </div>
+
+    <!-- Manager Automation Panel -->
+    <div class="automation-panel">
+        <h3><i class="fas fa-certificate"></i> Final Approval Automation</h3>
+        <p>Automatically approve qualifying pending claims and manage high-priority reviews.</p>
+        <button id="btnProcessManagerAuto" class="automation-button">Process Final Approvals</button>
+        <button onclick="location.reload()" class="automation-button secondary">Refresh View</button>
+        <button id="btnGetStats" class="automation-button secondary">Update Statistics</button>
+        <div id="managerAutoResult" class="auto-result" style="display: none;"></div>
+        
+        <div class="priority-stats" id="priorityStats" style="display: none;">
+            <div class="priority-item">
+                <span id="autoApprovable" class="priority-value priority-low">-</span>
+                <span class="priority-label">Auto-Approvable</span>
+            </div>
+            <div class="priority-item">
+                <span id="highPriority" class="priority-value priority-high">-</span>
+                <span class="priority-label">High Priority</span>
+            </div>
+            <div class="priority-item">
+                <span id="standardReview" class="priority-value priority-medium">-</span>
+                <span class="priority-label">Standard Review</span>
+            </div>
+        </div>
     </div>
 
     <!-- Quick Stats Section -->
@@ -31,21 +136,27 @@
             <h3>Claims Processed This Month</h3>
             <p>@ViewBag.ProcessedClaims</p>
         </div>
+        <div class="stat-card high-priority">
+            <i class="fas fa-exclamation-triangle stat-icon"></i>
+            <h3>High Priority Claims</h3>
+            <p>@(ViewBag.HighPriorityClaims ?? 0)</p>
+        </div>
         <div class="stat-card">
             <i class="fas fa-clock stat-icon"></i>
-            <h3>Claims Pending Approval</h3>
+            <h3>Pending Final Approval</h3>
             <p>@ViewBag.PendingClaims</p>
         </div>
         <div class="stat-card">
             <i class="fas fa-file-alt stat-icon"></i>
-            <h3>Total Claims Submitted</h3>
+            <h3>Total Claims</h3>
             <p>@ViewBag.TotalClaims</p>
         </div>
     </div>
 
-    <!-- Recent Claims Table -->
+    <!-- Recent Pending Claims Table -->
     <div class="claims-card">
-        <h3><i class="fas fa-history"></i> Recent Claims</h3>
+        <h3><i class="fas fa-clipboard-check"></i> Recent Pending Claims</h3>
+
         <div class="table-container">
             <table class="claims-table" id="recentClaimsTable">
                 <thead>
@@ -54,44 +165,121 @@
                         <th>Lecturer</th>
                         <th>Date</th>
                         <th>Hours</th>
+                        <th>Amount</th>
                         <th>Status</th>
-                        <th>Actions</th>
+                        <th>Manager Review</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var claim in ViewBag.RecentClaims)
+                    @if (ViewBag.ClaimsWithValidation != null)
                     {
-                        <tr data-status="@claim.Status.ToLower()" class="clickable-row" data-href="@Url.Action("ClaimDetails", "Manager", new { id = claim.ClaimId })">
-                            <td>@claim.ClaimId</td>
-                            <td>@claim.Lecturer.Name</td>
-                            <td>@claim.DateSubmitted.ToShortDateString()</td>
-                            <td>@claim.HoursWorked</td>
-                            <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
-                            <td>
-                                @if (claim.Status == "Pending")
-                                {
-                                    <button class="btn-approve" data-claim-id="@claim.ClaimId">Approve</button>
-                                    <button class="btn-reject" onclick="location.href='@Url.Action("ManagerRejectClaim", "Manager", new { id = claim.ClaimId })'">Reject</button>
-                                }
-                            </td>
-                        </tr>
+                        @foreach (var item in (List<dynamic>)ViewBag.ClaimsWithValidation)
+                        {
+                            var claim = (ST10434135_PROG6212_POE.Models.Claim)item.Claim;
+                            var validation = item.Validation as ST10434135_PROG6212_POE.Services.ManagerValidationResult;
+                            
+                            <tr data-status="@claim.Status.ToLower()" class="clickable-row" data-href="@Url.Action("ClaimDetails", "Manager", new { id = claim.ClaimId })">
+                                <td>@claim.ClaimId</td>
+                                <td>@claim.Lecturer.Name</td>
+                                <td>@claim.DateSubmitted.ToShortDateString()</td>
+                                <td>@claim.HoursWorked</td>
+                                <td>R@claim.Total.ToString("N2")</td>
+                                <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
+                                <td>
+                                    @if (validation != null)
+                                    {
+                                        @if (validation.Recommendation == "Auto-Approve")
+                                        {
+                                            <span class="validation-badge validation-auto">Auto-Approve</span>
+                                        }
+                                        else if (validation.Priority == "High")
+                                        {
+                                            <span class="validation-badge validation-high">High Priority</span>
+                                        }
+                                        else if (validation.Recommendation == "Manual Review")
+                                        {
+                                            <span class="validation-badge validation-manual">Manual Review</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="validation-badge validation-review">Standard</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span style="color: #999;">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (claim.Status == "Pending")
+                                    {
+                                        <button class="btn-approve" data-claim-id="@claim.ClaimId">Final Approve</button>
+                                        <button class="btn-reject" onclick="location.href='@Url.Action("ManagerRejectClaim", "Manager", new { id = claim.ClaimId })'">Reject</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn-approve" disabled>Final Approve</button>
+                                        <button class="btn-reject" disabled>Reject</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        @foreach (var claim in ViewBag.RecentClaims as IEnumerable<ST10434135_PROG6212_POE.Models.Claim> ?? Enumerable.Empty<ST10434135_PROG6212_POE.Models.Claim>())
+                        {
+                            <tr data-status="@claim.Status.ToLower()" class="clickable-row" data-href="@Url.Action("ClaimDetails", "Manager", new { id = claim.ClaimId })">
+                                <td>@claim.ClaimId</td>
+                                <td>@claim.Lecturer?.Name</td>
+                                <td>@claim.DateSubmitted.ToShortDateString()</td>
+                                <td>@claim.HoursWorked</td>
+                                <td>R@claim.Total.ToString("N2")</td>
+                                <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
+                                <td>-</td>
+                                <td>
+                                    @if (claim.Status == "Pending")
+                                    {
+                                        <button class="btn-approve" data-claim-id="@claim.ClaimId">Final Approve</button>
+                                        <button class="btn-reject" onclick="location.href='@Url.Action("ManagerRejectClaim", "Manager", new { id = claim.ClaimId })'">Reject</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn-approve" disabled>Final Approve</button>
+                                        <button class="btn-reject" disabled>Reject</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
                     }
                 </tbody>
             </table>
         </div>
-    </div>
 
-    <!--view all claims button-->
-    <div class="view-all-claims">
-        <a href="@Url.Action("ClaimReview", "Manager")" class="btn-view-all">View All Claims</a>
+        <!-- View All Button -->
+        <div class="view-all-btn-container">
+            <a href="@Url.Action("ClaimReview", "Manager")" class="btn-view-all">View All Claims</a>
+        </div>   
     </div>
 </div>
 
 @section Scripts {
     <script>
+        // Make rows clickable
+        document.querySelectorAll('.clickable-row').forEach(row => {
+            row.addEventListener('click', function(e) {
+                if (!e.target.classList.contains('btn-approve') && 
+                    !e.target.classList.contains('btn-reject')) {
+                    window.location.href = this.dataset.href;
+                }
+            });
+        });
+
+        // Handle individual approve button clicks
         document.querySelectorAll('.btn-approve').forEach(btn => {
             btn.addEventListener('click', async function(e) {
-                e.stopPropagation(); 
+                e.stopPropagation();
                 const claimId = this.dataset.claimId;
                 try {
                     const response = await fetch(`/Manager/ApproveClaim/${claimId}`, {
@@ -109,11 +297,73 @@
                         this.disabled = true;
                         this.nextElementSibling.disabled = true;
                         row.dataset.status = 'approved';
+
+                        // Update validation badge
+                        const validationSpan = row.querySelector('.validation-badge');
+                        validationSpan.textContent = 'Completed';
+                        validationSpan.className = 'validation-badge validation-auto';
                     }
                 } catch (error) {
                     console.error('Error approving claim:', error);
                 }
             });
+        });
+
+        // Handle manager automatic processing
+        document.getElementById('btnProcessManagerAuto').addEventListener('click', async function() {
+            this.disabled = true;
+            this.textContent = 'Processing Final Approvals...';
+            
+            try {
+                const response = await fetch('/Manager/ProcessManagerAutomatic', {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('managerAutoResult');
+                
+                resultDiv.style.display = 'block';
+                
+                if (result.success) {
+                    resultDiv.textContent = result.message;
+                    resultDiv.className = 'auto-result success';
+                    
+                    // Refresh after 4 seconds
+                    setTimeout(() => location.reload(), 4000);
+                } else {
+                    resultDiv.textContent = result.message;
+                    resultDiv.className = 'auto-result error';
+                }
+            } catch (error) {
+                const resultDiv = document.getElementById('managerAutoResult');
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = 'Error processing final approvals';
+                resultDiv.className = 'auto-result error';
+            }
+            
+            this.disabled = false;
+            this.textContent = 'Process Final Approvals';
+        });
+
+        // Get automation statistics
+        document.getElementById('btnGetStats').addEventListener('click', async function() {
+            try {
+                const response = await fetch('/Manager/GetAutomationStats');
+                const stats = await response.json();
+                
+                document.getElementById('autoApprovable').textContent = stats.autoApprovable;
+                document.getElementById('highPriority').textContent = stats.highPriority;
+                document.getElementById('standardReview').textContent = stats.standardReview;
+                
+                document.getElementById('priorityStats').style.display = 'grid';
+            } catch (error) {
+                console.error('Error getting stats:', error);
+            }
+        });
+
+        // Auto-load stats on page load
+        window.addEventListener('load', function() {
+            document.getElementById('btnGetStats').click();
         });
     </script>
 }

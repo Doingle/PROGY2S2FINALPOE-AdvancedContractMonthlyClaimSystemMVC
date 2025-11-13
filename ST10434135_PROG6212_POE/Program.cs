@@ -1,21 +1,26 @@
 using Microsoft.EntityFrameworkCore;
 using ST10434135_PROG6212_POE.Data;
+using ST10434135_PROG6212_POE.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+//add services to the container.
 builder.Services.AddControllersWithViews();
 
-//added the database context service to builders/ dependency injection container
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+//add the database context service to builder's dependency injection container
+builder.Services.AddDbContext<ApplicationDbContext>(options => 
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+//register the simple claim validator service
+builder.Services.AddScoped<SimpleClaimValidator>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+//configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    //the default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 

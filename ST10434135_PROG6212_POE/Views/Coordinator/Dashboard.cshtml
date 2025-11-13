@@ -6,6 +6,54 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/CoordinatorDashboard.css" />
+    <style>
+        .automation-panel {
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .automation-button {
+            background: #3eb489;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+        
+        .automation-button:hover {
+            background: #2d8f6f;
+        }
+        
+        .validation-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .validation-auto { background: #28a745; }
+        .validation-review { background: #ffc107; }
+        .validation-reject { background: #dc3545; }
+        .validation-standard { background: #007bff; }
+        
+        .auto-result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+        
+        .auto-result.success { background: #d4edda; color: #155724; }
+        .auto-result.error { background: #f8d7da; color: #721c24; }
+    </style>
 }
 
 <div class="coordinator-dashboard-wrapper">
@@ -21,7 +69,16 @@
     <!-- Welcome Section -->
     <div class="dashboard-header">
         <h2>Welcome, @User.Identity?.Name</h2>
-        <p class="subheading">Coordinator Dashboard</p>
+        <p class="subheading">Coordinator Dashboard - Automated Claim Processing</p>
+    </div>
+
+    <!-- Automation Panel -->
+    <div class="automation-panel">
+        <h3><i></i> Automated Processing</h3>
+        <p>Automatically approve small claims and reject invalid ones based on predefined criteria.</p>
+        <button id="btnProcessAuto" class="automation-button">Process Claims Automatically</button>
+        <button onclick="location.reload()" class="automation-button" style="background: #6c757d;">Refresh View</button>
+        <div id="autoResult" class="auto-result" style="display: none;"></div>
     </div>
 
     <!-- Quick Stats Section -->
@@ -56,31 +113,89 @@
                         <th>Date</th>
                         <th>Hours</th>
                         <th>Status</th>
+                        <th>Auto-Check</th>
                         <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var claim in Model)
+                    @if (ViewBag.ClaimsWithValidation != null)
                     {
-                        <tr data-status="@claim.Status.ToLower()" class="clickable-row" data-href="@Url.Action("ClaimDetails", "Coordinator", new { id = claim.ClaimId })">
-                            <td>@claim.ClaimId</td>
-                            <td>@claim.Lecturer.Name</td>
-                            <td>@claim.DateSubmitted.ToShortDateString()</td>
-                            <td>@claim.HoursWorked</td>
-                            <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
-                            <td>
-                                @if (claim.Status == "Submitted")
-                                {
-                                    <button class="btn-approve" data-claim-id="@claim.ClaimId">Approve</button>
-                                    <button class="btn-reject" onclick="location.href='@Url.Action("CoordinatorRejectClaim", "Coordinator", new { id = claim.ClaimId })'">Reject</button>
-                                }
-                                else
-                                {
-                                    <button class="btn-approve" disabled>Approve</button>
-                                    <button class="btn-reject" disabled>Reject</button>
-                                }
-                            </td>
-                        </tr>
+                        @foreach (var item in (List<dynamic>)ViewBag.ClaimsWithValidation)
+                        {
+                            var claim = (ST10434135_PROG6212_POE.Models.Claim)item.Claim;
+                            var validation = item.Validation as ST10434135_PROG6212_POE.Services.ValidationResult;
+                            
+                            <tr data-status="@claim.Status.ToLower()" class="clickable-row" data-href="@Url.Action("ClaimDetails", "Coordinator", new { id = claim.ClaimId })">
+                                <td>@claim.ClaimId</td>
+                                <td>@claim.Lecturer.Name</td>
+                                <td>@claim.DateSubmitted.ToShortDateString()</td>
+                                <td>@claim.HoursWorked</td>
+                                <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
+                                <td>
+                                    @if (validation != null)
+                                    {
+                                        @if (validation.Recommendation == "Auto-Approve")
+                                        {
+                                            <span class="validation-badge validation-auto">Auto-Approve</span>
+                                        }
+                                        else if (validation.Recommendation == "Reject")
+                                        {
+                                            <span class="validation-badge validation-reject">Auto-Reject</span>
+                                        }
+                                        else if (validation.Issues.Any())
+                                        {
+                                            <span class="validation-badge validation-review">Review Needed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="validation-badge validation-standard">Standard</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span style="color: #999;">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (claim.Status == "Submitted")
+                                    {
+                                        <button class="btn-approve" data-claim-id="@claim.ClaimId">Approve</button>
+                                        <button class="btn-reject" onclick="location.href='@Url.Action("CoordinatorRejectClaim", "Coordinator", new { id = claim.ClaimId })'">Reject</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn-approve" disabled>Approve</button>
+                                        <button class="btn-reject" disabled>Reject</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        @foreach (var claim in Model)
+                        {
+                            <tr data-status="@claim.Status.ToLower()" class="clickable-row" data-href="@Url.Action("ClaimDetails", "Coordinator", new { id = claim.ClaimId })">
+                                <td>@claim.ClaimId</td>
+                                <td>@claim.Lecturer.Name</td>
+                                <td>@claim.DateSubmitted.ToShortDateString()</td>
+                                <td>@claim.HoursWorked</td>
+                                <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
+                                <td>-</td>
+                                <td>
+                                    @if (claim.Status == "Submitted")
+                                    {
+                                        <button class="btn-approve" data-claim-id="@claim.ClaimId">Approve</button>
+                                        <button class="btn-reject" onclick="location.href='@Url.Action("CoordinatorRejectClaim", "Coordinator", new { id = claim.ClaimId })'">Reject</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn-approve" disabled>Approve</button>
+                                        <button class="btn-reject" disabled>Reject</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
                     }
                 </tbody>
             </table>
@@ -130,6 +245,42 @@
                     console.error('Error approving claim:', error);
                 }
             });
+        });
+
+        // Handle automatic processing
+        document.getElementById('btnProcessAuto').addEventListener('click', async function() {
+            this.disabled = true;
+            this.textContent = 'Processing...';
+            
+            try {
+                const response = await fetch('/Coordinator/ProcessAutomatic', {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('autoResult');
+                
+                resultDiv.style.display = 'block';
+                
+                if (result.success) {
+                    resultDiv.textContent = result.message;
+                    resultDiv.className = 'auto-result success';
+                    
+                    // Refresh after 3 seconds
+                    setTimeout(() => location.reload(), 3000);
+                } else {
+                    resultDiv.textContent = result.message;
+                    resultDiv.className = 'auto-result error';
+                }
+            } catch (error) {
+                const resultDiv = document.getElementById('autoResult');
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = 'Error processing claims';
+                resultDiv.className = 'auto-result error';
+            }
+            
+            this.disabled = false;
+            this.textContent = 'Process Claims Automatically';
         });
     </script>
 }
