@@ -1,0 +1,263 @@
+﻿@model IEnumerable<ST10434135_PROG6212_POE.Models.Claim>
+
+@{
+    ViewData["Title"] = "Process Payments";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/HRPayments.css" />
+}
+
+<div class="payments-wrapper">
+    <!-- Return to Dashboard -->
+    <div class="return-dashboard">
+        <a href="/HR/Dashboard" class="btn-return">← Return to Dashboard</a>
+    </div>
+
+    <div class="payments-card">
+        <div class="header-section">
+            <h2><i class="fas fa-credit-card"></i> Process Payments</h2>
+            <p class="subheading">Mark approved claims as paid and process lecturer payments</p>
+            
+            <div class="header-actions">
+                <button id="btnSelectAll" class="btn-select-all">
+                    <i class="fas fa-check-square"></i> Select All
+                </button>
+                <button id="btnProcessSelected" class="btn-process-payments" disabled>
+                    <i class="fas fa-money-check-alt"></i> Process Selected Payments
+                </button>
+            </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="success-message">
+                <i class="fas fa-check-circle"></i>
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                @TempData["Error"]
+            </div>
+        }
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-controls">
+                <label for="lecturerFilter">Filter by Lecturer:</label>
+                <select id="lecturerFilter" onchange="filterClaims()">
+                    <option value="all">All Lecturers</option>
+                    @foreach (var lecturer in Model.Select(c => c.Lecturer).Distinct().Where(l => l != null))
+                    {
+                        <option value="@lecturer.FullName.ToLower()">@lecturer.FullName</option>
+                    }
+                </select>
+
+                <label for="dateFilter">Filter by Date:</label>
+                <input type="month" id="dateFilter" onchange="filterClaims()" />
+            </div>
+
+            <div class="summary-info">
+                <span class="summary-item">
+                    <i class="fas fa-file-alt"></i>
+                    Total Claims: <span id="totalClaims">@Model.Count()</span>
+                </span>
+                <span class="summary-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    Total Amount: <span id="totalAmount">R@(Model.Sum(c => c.Total).ToString("F2"))</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Claims Table -->
+        <div class="table-container">
+            <table class="payments-table" id="paymentsTable">
+                <thead>
+                    <tr>
+                        <th>
+                            <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()" />
+                        </th>
+                        <th>Claim ID</th>
+                        <th>Lecturer</th>
+                        <th>Subject</th>
+                        <th>Date Submitted</th>
+                        <th>Hours</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var claim in Model)
+                    {
+                        <tr data-lecturer="@(claim.Lecturer?.FullName?.ToLower())" 
+                            data-date="@claim.DateSubmitted.ToString("yyyy-MM")"
+                            data-amount="@claim.Total">
+                            <td>
+                                <input type="checkbox" class="claim-checkbox" value="@claim.ClaimId" onchange="updateSelectionCount()" />
+                            </td>
+                            <td>@claim.ClaimId</td>
+                            <td>@(claim.Lecturer?.FullName ?? "N/A")</td>
+                            <td>@claim.Subject</td>
+                            <td>@claim.DateSubmitted.ToShortDateString()</td>
+                            <td>@claim.HoursWorked</td>
+                            <td>R@(claim.Total.ToString("F2"))</td>
+                            <td><span class="status approved">Approved</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="no-claims">
+                <i class="fas fa-inbox"></i>
+                <h3>No Claims Awaiting Payment</h3>
+                <p>All approved claims have been processed for payment.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let selectedCount = 0;
+
+        function toggleSelectAll() {
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            const checkboxes = document.querySelectorAll('.claim-checkbox:not(:disabled)');
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+            });
+            
+            updateSelectionCount();
+        }
+
+        function updateSelectionCount() {
+            const checkboxes = document.querySelectorAll('.claim-checkbox:checked');
+            selectedCount = checkboxes.length;
+            
+            const processBtn = document.getElementById('btnProcessSelected');
+            processBtn.disabled = selectedCount === 0;
+            processBtn.innerHTML = selectedCount > 0 
+                ? `<i class="fas fa-money-check-alt"></i> Process ${selectedCount} Payment(s)`
+                : `<i class="fas fa-money-check-alt"></i> Process Selected Payments`;
+        }
+
+        function filterClaims() {
+            const lecturerFilter = document.getElementById('lecturerFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+            const rows = document.querySelectorAll('#paymentsTable tbody tr');
+            
+            let visibleCount = 0;
+            let visibleTotal = 0;
+
+            rows.forEach(row => {
+                const lecturer = row.dataset.lecturer;
+                const date = row.dataset.date;
+                const amount = parseFloat(row.dataset.amount);
+                
+                const lecturerMatch = lecturerFilter === 'all' || lecturer === lecturerFilter;
+                const dateMatch = !dateFilter || date.startsWith(dateFilter);
+                
+                if (lecturerMatch && dateMatch) {
+                    row.style.display = '';
+                    visibleCount++;
+                    visibleTotal += amount;
+                } else {
+                    row.style.display = 'none';
+                    // Uncheck hidden rows
+                    const checkbox = row.querySelector('.claim-checkbox');
+                    if (checkbox.checked) {
+                        checkbox.checked = false;
+                    }
+                }
+            });
+
+            document.getElementById('totalClaims').textContent = visibleCount;
+            document.getElementById('totalAmount').textContent = `R${visibleTotal.toFixed(2)}`;
+            
+            updateSelectionCount();
+        }
+
+        // Process selected payments
+        document.getElementById('btnProcessSelected').addEventListener('click', async function() {
+            const selectedCheckboxes = document.querySelectorAll('.claim-checkbox:checked');
+            const claimIds = Array.from(selectedCheckboxes).map(cb => parseInt(cb.value));
+            
+            if (claimIds.length === 0) {
+                alert('Please select at least one claim to process.');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to process payment for ${claimIds.length} claim(s)?`)) {
+                return;
+            }
+
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            try {
+                const response = await fetch('/HR/ProcessClaimPayments', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(claimIds)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Remove processed rows from table
+                    selectedCheckboxes.forEach(checkbox => {
+                        const row = checkbox.closest('tr');
+                        row.remove();
+                    });
+                    
+                    // Show success message
+                    showMessage('success', result.message);
+                    
+                    // Reset selection count
+                    updateSelectionCount();
+                } else {
+                    showMessage('error', result.message);
+                }
+            } catch (error) {
+                console.error('Error processing payments:', error);
+                showMessage('error', 'An error occurred while processing payments.');
+            }
+
+            this.disabled = false;
+            this.innerHTML = '<i class="fas fa-money-check-alt"></i> Process Selected Payments';
+        });
+
+        function showMessage(type, message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `${type}-message`;
+            messageDiv.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}"></i> ${message}`;
+            
+            const container = document.querySelector('.payments-card');
+            container.insertBefore(messageDiv, container.querySelector('.filter-section'));
+            
+            // Remove message after 5 seconds
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+
+        // Select all button
+        document.getElementById('btnSelectAll').addEventListener('click', function() {
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            selectAllCheckbox.checked = !selectAllCheckbox.checked;
+            toggleSelectAll();
+        });
+    </script>
+}

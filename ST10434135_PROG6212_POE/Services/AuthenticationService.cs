@@ -76,18 +76,19 @@ namespace ST10434135_PROG6212_POE.Services
                     Email = "hr@university.com",
                     Role = UserRole.HR,
                     PasswordHash = HashPassword("hr123"),
+
                     IsActive = true
                 };
 
                 _context.Users.Add(hrUser);
             }
 
-            // Create sample users if they don't exist
+            // Create sample users with updated names if they don't exist
             var defaultUsers = new[]
             {
-                new { Username = "mike", FullName = "Mike Johnson", Email = "mike@university.com", Role = UserRole.Lecturer, Rate = 400m },
-                new { Username = "sarah", FullName = "Sarah Williams", Email = "sarah@university.com", Role = UserRole.Coordinator, Rate = 0m },
-                new { Username = "david", FullName = "David Smith", Email = "david@university.com", Role = UserRole.Manager, Rate = 0m }
+                new { Username = "dylan", FullName = "Dylan Jurgens", Email = "dylan@university.com", Role = UserRole.Lecturer, Rate = 450m },
+                new { Username = "kim", FullName = "Kim Norton", Email = "kim@university.com", Role = UserRole.Coordinator, Rate = 0m },
+                new { Username = "nigel", FullName = "Nigel Norton", Email = "nigel@university.com", Role = UserRole.Manager, Rate = 0m }
             };
 
             foreach (var defaultUser in defaultUsers)

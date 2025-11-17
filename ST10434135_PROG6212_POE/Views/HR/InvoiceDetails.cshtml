@@ -1,0 +1,267 @@
+﻿@model ST10434135_PROG6212_POE.Models.Invoice
+
+@{
+    ViewData["Title"] = "Invoice Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/HRInvoiceDetails.css" />
+}
+
+<div class="invoice-details-wrapper">
+    <!-- Return to Invoices -->
+    <div class="return-dashboard">
+        <a href="/HR/ManageInvoices" class="btn-return">← Return to Invoices</a>
+    </div>
+
+    <div class="invoice-details-card">
+        <!-- Header Section -->
+        <div class="invoice-header">
+            <div class="invoice-title">
+                <h2><i class="fas fa-file-invoice"></i> Invoice Details</h2>
+                <span class="invoice-number">@Model.InvoiceNumber</span>
+            </div>
+            
+            <div class="invoice-actions">
+                <button onclick="downloadInvoice(@Model.InvoiceId)" class="btn-download-pdf">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+                <button onclick="window.print()" class="btn-print">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
+        </div>
+
+        <!-- Invoice Information -->
+        <div class="invoice-info-section">
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4><i class="fas fa-calendar-alt"></i> Invoice Information</h4>
+                    <div class="info-item">
+                        <span class="label">Invoice Number:</span>
+                        <span class="value">@Model.InvoiceNumber</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Invoice Date:</span>
+                        <span class="value">@Model.InvoiceDate.ToLongDateString()</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Status:</span>
+                        <span class="status @Model.Status.ToLower()">@Model.Status</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h4><i class="fas fa-user"></i> Lecturer Information</h4>
+                    <div class="info-item">
+                        <span class="label">Name:</span>
+                        <span class="value">@(Model.Lecturer?.FullName ?? "N/A")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Email:</span>
+                        <span class="value">@(Model.Lecturer?.Email ?? "N/A")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Lecturer ID:</span>
+                        <span class="value">@Model.LecturerId</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h4><i class="fas fa-clock"></i> Period Information</h4>
+                    <div class="info-item">
+                        <span class="label">Period Start:</span>
+                        <span class="value">@Model.PeriodStart.ToShortDateString()</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Period End:</span>
+                        <span class="value">@Model.PeriodEnd.ToShortDateString()</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Duration:</span>
+                        <span class="value">@((Model.PeriodEnd - Model.PeriodStart).Days + 1) days</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="summary-section">
+            <div class="summary-card total-hours">
+                <i class="fas fa-clock summary-icon"></i>
+                <div class="summary-content">
+                    <span class="summary-value">@Model.TotalHours</span>
+                    <span class="summary-label">Total Hours</span>
+                </div>
+            </div>
+            <div class="summary-card total-claims">
+                <i class="fas fa-file-alt summary-icon"></i>
+                <div class="summary-content">
+                    <span class="summary-value">@Model.Claims.Count</span>
+                    <span class="summary-label">Claims Included</span>
+                </div>
+            </div>
+            <div class="summary-card total-amount">
+                <i class="fas fa-money-bill-wave summary-icon"></i>
+                <div class="summary-content">
+                    <span class="summary-value">R@(Model.TotalAmount.ToString("F2"))</span>
+                    <span class="summary-label">Total Amount</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Claims Table -->
+        <div class="claims-section">
+            <h3><i class="fas fa-list"></i> Claims Included in Invoice</h3>
+            
+            @if (Model.Claims.Any())
+            {
+                <div class="table-container">
+                    <table class="claims-table">
+                        <thead>
+                            <tr>
+                                <th>Claim ID</th>
+                                <th>Subject</th>
+                                <th>Date Submitted</th>
+                                <th>Hours Worked</th>
+                                <th>Rate</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var claim in Model.Claims.OrderBy(c => c.DateSubmitted))
+                            {
+                                <tr>
+                                    <td>@claim.ClaimId</td>
+                                    <td>@claim.Subject</td>
+                                    <td>@claim.DateSubmitted.ToShortDateString()</td>
+                                    <td>@claim.HoursWorked</td>
+                                    <td>R@((Model.Lecturer?.HourlyRate ?? 0).ToString("F2"))</td>
+                                    <td>R@(claim.Total.ToString("F2"))</td>
+                                    <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="3"><strong>Total</strong></td>
+                                <td><strong>@Model.TotalHours hours</strong></td>
+                                <td></td>
+                                <td><strong>R@(Model.TotalAmount.ToString("F2"))</strong></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="no-claims">
+                    <i class="fas fa-info-circle"></i>
+                    <p>No claims are included in this invoice.</p>
+                </div>
+            }
+        </div>
+
+        <!-- Notes Section -->
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="notes-section">
+                <h3><i class="fas fa-sticky-note"></i> Notes</h3>
+                <div class="notes-content">
+                    @Model.Notes
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function downloadInvoice(invoiceId) {
+            try {
+                const button = event.target.closest('button');
+                const originalHtml = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+                button.disabled = true;
+
+                const response = await fetch(`/HR/DownloadInvoicePdf/${invoiceId}`, {
+                    method: 'GET'
+                });
+
+                if (response.ok) {
+
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+
+                    const contentDisposition = response.headers.get('Content-Disposition');
+                    let filename = 'invoice.pdf';
+                    if (contentDisposition) {
+                        const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
+                        if (filenameMatch) {
+                            filename = filenameMatch[1];
+                        }
+                    }
+                    
+                    link.download = filename;
+                    document.body.appendChild(link);
+                    link.click();
+
+                    document.body.removeChild(link);
+                    window.URL.revokeObjectURL(url);
+
+                    showMessage('success', 'PDF downloaded successfully!');
+                } else {
+                    const errorText = await response.text();
+                    throw new Error(`Download failed: ${response.status} ${errorText}`);
+                }
+
+                button.innerHTML = originalHtml;
+                button.disabled = false;
+
+            } catch (error) {
+                console.error('Download error:', error);
+                showMessage('error', 'Failed to download PDF: ' + error.message);
+
+                const button = event.target.closest('button');
+                button.innerHTML = '<i class="fas fa-download"></i> Download PDF';
+                button.disabled = false;
+            }
+        }
+
+        function showMessage(type, message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            messageDiv.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}"></i>
+                ${message}
+            `;
+            
+            const container = document.querySelector('.invoice-details-card');
+            container.insertBefore(messageDiv, container.firstChild);
+            
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.parentNode.removeChild(messageDiv);
+                }
+            }, 5000);
+        }
+
+        // Print functionality
+        window.onbeforeprint = function() {
+            document.querySelectorAll('.btn-print, .btn-download-pdf, .return-dashboard').forEach(el => {
+                el.style.display = 'none';
+            });
+        };
+
+        window.onafterprint = function() {
+            document.querySelectorAll('.btn-print, .btn-download-pdf, .return-dashboard').forEach(el => {
+                el.style.display = '';
+            });
+        };
+    </script>
+}

@@ -24,9 +24,11 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 //-------------------------------------------------------------------------------------------------------
-//register application services for claims processing and user authentication
+//register application services for claims processing, user authentication, invoice management, and PDF generation
 builder.Services.AddScoped<AutoClaimSystem>();
 builder.Services.AddScoped<AuthenticationService>();
+builder.Services.AddScoped<InvoiceService>();
+builder.Services.AddScoped<HtmlToPdfService>();
 
 var app = builder.Build();
 

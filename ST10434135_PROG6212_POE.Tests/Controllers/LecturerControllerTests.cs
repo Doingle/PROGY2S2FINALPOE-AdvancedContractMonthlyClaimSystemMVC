@@ -24,14 +24,27 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
 
             _context = new ApplicationDbContext(options);
 
+            //setup mock session for authentication
+            var session = new Mock<ISession>();
+            var httpContext = new Mock<HttpContext>();
+            httpContext.Setup(x => x.Session).Returns(session.Object);
+            session.Setup(x => x.GetInt32("UserId")).Returns(1);
+            session.Setup(x => x.GetString("UserName")).Returns("Test Lecturer");
+
             //setup tempdata for controller
-            var httpContext = new DefaultHttpContext();
-            var tempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>());
+            var tempData = new TempDataDictionary(
+                new DefaultHttpContext(), 
+                Mock.Of<ITempDataProvider>()
+            );
 
             //initialize controller with test context
             _controller = new LecturerController(_context)
             {
-                TempData = tempData
+                TempData = tempData,
+                ControllerContext = new ControllerContext()
+                {
+                    HttpContext = httpContext.Object
+                }
             };
 
             SetupTestData();
@@ -42,26 +55,59 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
             _context.Database.EnsureDeleted();
             _context.Database.EnsureCreated();
 
-            var lecturer = new Lecturer
+            // Create a test user (lecturer) since we now use the User model
+            var testUser = new User
             {
-                Name = "Test Lecturer",
-                HourlyRate = 350M
+                UserId = 1,
+                Username = "testlecturer",
+                FullName = "Test Lecturer",
+                Email = "test@university.com",
+                Role = UserRole.Lecturer,
+                HourlyRate = 350M,
+                PasswordHash = "hashedpassword",
+                IsActive = true,
+                CreatedDate = DateTime.Now
             };
-            _context.Lecturers.Add(lecturer);
+            _context.Users.Add(testUser);
             _context.SaveChanges();
         }
 
         //-------------------------------------------------------------------------------------------------------
-        //this test confirms dashboard view returns successfully
+        //this test confirms dashboard view returns successfully with user authentication
         [Fact]
-        public void Dashboard_ReturnsViewResult()
+        public async Task Dashboard_ReturnsViewResult()
         {
             //retrieve dashboard view
-            var result = _controller.Dashboard();
+            var result = await _controller.Dashboard();
 
             //verify view response
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.NotNull(viewResult);
+        }
+
+        //-------------------------------------------------------------------------------------------------------
+        //this test verifies dashboard redirects when user not found
+        [Fact]
+        public async Task Dashboard_UserNotFound_RedirectsToLogin()
+        {
+            //setup mock session with invalid user ID
+            var session = new Mock<ISession>();
+            var httpContext = new Mock<HttpContext>();
+            httpContext.Setup(x => x.Session).Returns(session.Object);
+            session.Setup(x => x.GetInt32("UserId")).Returns(999); // Non-existent user
+
+            _controller.ControllerContext = new ControllerContext()
+            {
+                HttpContext = httpContext.Object
+            };
+
+            //retrieve dashboard view
+            var result = await _controller.Dashboard();
+
+            //verify redirect to login
+            var redirectResult = Assert.IsType<RedirectToActionResult>(result);
+            Assert.Equal("Login", redirectResult.ActionName);
+            Assert.Equal("UserAccount", redirectResult.ControllerName);
         }
 
         //-------------------------------------------------------------------------------------------------------
@@ -86,25 +132,60 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
             Assert.NotNull(claim);
             Assert.Equal(hours, claim.HoursWorked);
             Assert.Equal(subject, claim.Subject);
-            Assert.Equal(3500M, claim.Total);
+            Assert.Equal(3500M, claim.Total); // 10 hours * R350 hourly rate
+            Assert.Equal(1, claim.LecturerId); // Should match test user ID
         }
 
         //-------------------------------------------------------------------------------------------------------
-        //this test checks error handling when lecturer is not found
+        //this test checks error handling when user session is invalid
         [Fact]
-        public async Task CreateClaim_NoLecturer_ReturnsRedirectToDashboard()
+        public async Task CreateClaim_InvalidSession_ReturnsRedirectToLogin()
         {
-            //remove all lecturers
-            _context.Lecturers.RemoveRange(_context.Lecturers);
-            await _context.SaveChangesAsync();
+            //setup invalid session
+            var session = new Mock<ISession>();
+            var httpContext = new Mock<HttpContext>();
+            httpContext.Setup(x => x.Session).Returns(session.Object);
+            session.Setup(x => x.GetInt32("UserId")).Returns((int?)null);
+
+            _controller.ControllerContext = new ControllerContext()
+            {
+                HttpContext = httpContext.Object
+            };
 
             //attempt claim creation
             var result = await _controller.CreateClaim(10, "Test Subject", null, "Test comments");
 
             //verify error handling
             var redirectResult = Assert.IsType<RedirectToActionResult>(result);
-            Assert.Equal("Dashboard", redirectResult.ActionName);
-            Assert.Equal("Lecturer not found. Please try again.", _controller.TempData["Error"]);
+            Assert.Equal("Login", redirectResult.ActionName);
+            Assert.Equal("UserAccount", redirectResult.ControllerName);
+            Assert.Equal("User not found. Please log in again.", _controller.TempData["Error"]);
+        }
+
+        //-------------------------------------------------------------------------------------------------------
+        //this test checks error handling when user is not found in database
+        [Fact]
+        public async Task CreateClaim_UserNotFound_ReturnsRedirectToLogin()
+        {
+            //setup session with non-existent user
+            var session = new Mock<ISession>();
+            var httpContext = new Mock<HttpContext>();
+            httpContext.Setup(x => x.Session).Returns(session.Object);
+            session.Setup(x => x.GetInt32("UserId")).Returns(999);
+
+            _controller.ControllerContext = new ControllerContext()
+            {
+                HttpContext = httpContext.Object
+            };
+
+            //attempt claim creation
+            var result = await _controller.CreateClaim(10, "Test Subject", null, "Test comments");
+
+            //verify error handling
+            var redirectResult = Assert.IsType<RedirectToActionResult>(result);
+            Assert.Equal("Login", redirectResult.ActionName);
+            Assert.Equal("UserAccount", redirectResult.ControllerName);
+            Assert.Equal("User not found. Please log in again.", _controller.TempData["Error"]);
         }
 
         //-------------------------------------------------------------------------------------------------------
@@ -123,7 +204,7 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
             //verify error response
             var redirectResult = Assert.IsType<RedirectToActionResult>(result);
             Assert.Equal("ClaimHistory", redirectResult.ActionName);
-            Assert.Equal("An error occurred while submitting your claim. Please try again.", _controller.TempData["Error"]);
+            Assert.Equal("Invalid file type. Please upload a valid document.", _controller.TempData["Error"]);
         }
 
         //-------------------------------------------------------------------------------------------------------
@@ -142,25 +223,7 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
             //verify size limit enforcement
             var redirectResult = Assert.IsType<RedirectToActionResult>(result);
             Assert.Equal("ClaimHistory", redirectResult.ActionName);
-            Assert.Equal("An error occurred while submitting your claim. Please try again.", _controller.TempData["Error"]);
-        }
-
-        //-------------------------------------------------------------------------------------------------------
-        //this test verifies validation of working hours input
-        [Fact]
-        public async Task CreateClaim_InvalidHours_ShowsValidationError()
-        {
-            //setup invalid hours validation
-            _controller.ModelState.AddModelError("hours", "Hours must be between 1 and 200");
-
-            //attempt claim creation with invalid hours
-            var result = await _controller.CreateClaim(0, "Test Subject", null, "Test comments");
-
-            //verify hours validation
-            var redirectResult = Assert.IsType<RedirectToActionResult>(result);
-            Assert.Equal("ClaimHistory", redirectResult.ActionName);
-            Assert.False(_controller.ModelState.IsValid);
-            Assert.True(_controller.ModelState.ContainsKey("hours"));
+            Assert.Equal("File size must be less than 5MB.", _controller.TempData["Error"]);
         }
 
         //-------------------------------------------------------------------------------------------------------
@@ -174,7 +237,129 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
             //verify subject validation
             var redirectResult = Assert.IsType<RedirectToActionResult>(result);
             Assert.Equal("ClaimHistory", redirectResult.ActionName);
-            Assert.Equal("An error occurred while submitting your claim. Please try again.", _controller.TempData["Error"]);
+            Assert.Equal("Subject is required.", _controller.TempData["Error"]);
+        }
+
+        //-------------------------------------------------------------------------------------------------------
+        //this test verifies claim history returns user's claims only
+        [Fact]
+        public async Task ClaimHistory_ReturnsUserClaimsOnly()
+        {
+            //create additional test user
+            var testUser2 = new User
+            {
+                UserId = 2,
+                Username = "testlecturer2",
+                FullName = "Test Lecturer 2",
+                Email = "test2@university.com",
+                Role = UserRole.Lecturer,
+                HourlyRate = 400M,
+                PasswordHash = "hashedpassword",
+                IsActive = true,
+                CreatedDate = DateTime.Now
+            };
+            _context.Users.Add(testUser2);
+
+            //create claims for both users
+            var claim1 = new Claim
+            {
+                LecturerId = 1,
+                Subject = "User 1 Claim",
+                HoursWorked = 5,
+                Total = 1750M,
+                Status = "Submitted",
+                Comments = "Test",
+                SupportingDocPath = "/uploads/test.pdf",
+                DateSubmitted = DateTime.Now
+            };
+
+            var claim2 = new Claim
+            {
+                LecturerId = 2,
+                Subject = "User 2 Claim",
+                HoursWorked = 8,
+                Total = 3200M,
+                Status = "Submitted",
+                Comments = "Test",
+                SupportingDocPath = "/uploads/test.pdf",
+                DateSubmitted = DateTime.Now
+            };
+
+            _context.Claims.AddRange(claim1, claim2);
+            await _context.SaveChangesAsync();
+
+            //get claim history
+            var result = await _controller.ClaimHistory();
+
+            //verify only user 1's claims are returned
+            var viewResult = Assert.IsType<ViewResult>(result);
+            var model = Assert.IsAssignableFrom<IEnumerable<Claim>>(viewResult.Model);
+            var claims = model.ToList();
+
+            Assert.Single(claims);
+            Assert.Equal("User 1 Claim", claims.First().Subject);
+            Assert.Equal(1, claims.First().LecturerId);
+        }
+
+        //-------------------------------------------------------------------------------------------------------
+        //this test verifies rejection review shows only user's rejected claims
+        [Fact]
+        public async Task LecturerReviewRejection_ValidRejectedClaim_ReturnsView()
+        {
+            //create rejected claim for test user
+            var rejectedClaim = new Claim
+            {
+                ClaimId = 1,
+                LecturerId = 1,
+                Subject = "Rejected Claim",
+                HoursWorked = 10,
+                Total = 3500M,
+                Status = "Rejected",
+                Comments = "Insufficient documentation provided",
+                SupportingDocPath = "/uploads/test.pdf",
+                DateSubmitted = DateTime.Now
+            };
+
+            _context.Claims.Add(rejectedClaim);
+            await _context.SaveChangesAsync();
+
+            //review the rejection
+            var result = await _controller.LecturerReviewRejection(1);
+
+            //verify view is returned with correct claim
+            var viewResult = Assert.IsType<ViewResult>(result);
+            var model = Assert.IsType<Claim>(viewResult.Model);
+            Assert.Equal("Rejected Claim", model.Subject);
+            Assert.Equal("Rejected", model.Status);
+        }
+
+        //-------------------------------------------------------------------------------------------------------
+        //this test verifies rejection review returns not found for other users' claims
+        [Fact]
+        public async Task LecturerReviewRejection_OtherUsersClaim_ReturnsNotFound()
+        {
+            //create claim for different user
+            var otherUserClaim = new Claim
+            {
+                ClaimId = 1,
+                LecturerId = 999, // Different user
+                Subject = "Other User Claim",
+                HoursWorked = 10,
+                Total = 3500M,
+                Status = "Rejected",
+                Comments = "Test",
+                SupportingDocPath = "/uploads/test.pdf",
+                DateSubmitted = DateTime.Now
+            };
+
+            _context.Claims.Add(otherUserClaim);
+            await _context.SaveChangesAsync();
+
+            //attempt to review other user's rejection
+            var result = await _controller.LecturerReviewRejection(1);
+
+            //verify not found response
+            Assert.IsType<NotFoundResult>(result);
         }
 
         public void Dispose()

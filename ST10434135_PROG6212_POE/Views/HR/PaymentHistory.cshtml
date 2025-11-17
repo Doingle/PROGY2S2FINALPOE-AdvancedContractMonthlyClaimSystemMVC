@@ -1,0 +1,160 @@
+﻿@model IEnumerable<ST10434135_PROG6212_POE.Models.Claim>
+
+@{
+    ViewData["Title"] = "Payment History";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/HRPaymentHistory.css" />
+}
+
+<div class="payment-history-wrapper">
+    <!-- Return to Dashboard -->
+    <div class="return-dashboard">
+        <a href="/HR/Dashboard" class="btn-return">← Return to Dashboard</a>
+    </div>
+
+    <div class="payment-history-card">
+        <div class="header-section">
+            <h2><i class="fas fa-history"></i> Payment History</h2>
+            <p class="subheading">View all processed claim payments</p>
+            
+            <div class="header-actions">
+                <a href="/HR/ProcessPayments" class="btn-process-payments">
+                    <i class="fas fa-credit-card"></i> Process New Payments
+                </a>
+                <a href="/HR/ManageInvoices" class="btn-manage-invoices">
+                    <i class="fas fa-file-invoice"></i> Manage Invoices
+                </a>
+            </div>
+        </div>
+
+        <!-- Payment Summary Stats -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <i class="fas fa-check-circle stat-icon"></i>
+                <h4>Total Paid Claims</h4>
+                <p>@Model.Count()</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-money-bill-wave stat-icon"></i>
+                <h4>Total Amount Paid</h4>
+                <p>R@(Model.Sum(c => c.Total).ToString("F2"))</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-calendar-check stat-icon"></i>
+                <h4>This Month's Payments</h4>
+                <p>@Model.Count(c => c.DatePaid?.Month == DateTime.Now.Month)</p>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-controls">
+                <label for="lecturerFilter">Filter by Lecturer:</label>
+                <select id="lecturerFilter" onchange="filterPayments()">
+                    <option value="all">All Lecturers</option>
+                    @foreach (var lecturer in Model.Select(c => c.Lecturer).Distinct().Where(l => l != null))
+                    {
+                        <option value="@lecturer.FullName.ToLower()">@lecturer.FullName</option>
+                    }
+                </select>
+
+                <label for="monthFilter">Filter by Month:</label>
+                <input type="month" id="monthFilter" onchange="filterPayments()" />
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search payments..." onkeyup="searchPayments()" />
+                <i class="fas fa-search search-icon"></i>
+            </div>
+        </div>
+
+        <!-- Payment History Table -->
+        <div class="table-container">
+            <table class="payment-history-table" id="paymentHistoryTable">
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Lecturer</th>
+                        <th>Subject</th>
+                        <th>Date Submitted</th>
+                        <th>Date Paid</th>
+                        <th>Hours</th>
+                        <th>Amount</th>
+                        <th>Invoice Number</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var claim in Model.OrderByDescending(c => c.DatePaid))
+                    {
+                        <tr data-lecturer="@(claim.Lecturer?.FullName?.ToLower())" 
+                            data-month="@(claim.DatePaid?.ToString("yyyy-MM"))"
+                            data-search="@($"{claim.ClaimId} {claim.Lecturer?.FullName} {claim.Subject} {claim.InvoiceNumber}".ToLower())">
+                            <td>@claim.ClaimId</td>
+                            <td>@(claim.Lecturer?.FullName ?? "N/A")</td>
+                            <td>@claim.Subject</td>
+                            <td>@claim.DateSubmitted.ToShortDateString()</td>
+                            <td>@(claim.DatePaid?.ToShortDateString() ?? "N/A")</td>
+                            <td>@claim.HoursWorked</td>
+                            <td>R@(claim.Total.ToString("F2"))</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(claim.InvoiceNumber))
+                                {
+                                    <span class="invoice-link">@claim.InvoiceNumber</span>
+                                }
+                                else
+                                {
+                                    <span class="no-invoice">No Invoice</span>
+                                }
+                            </td>
+                            <td><span class="status paid">Paid</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="no-payments">
+                <i class="fas fa-receipt"></i>
+                <h3>No Payment History</h3>
+                <p>No claims have been processed for payment yet.</p>
+                <a href="/HR/ProcessPayments" class="btn-process-first">Process First Payment</a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterPayments() {
+            const lecturerFilter = document.getElementById('lecturerFilter').value;
+            const monthFilter = document.getElementById('monthFilter').value;
+            const rows = document.querySelectorAll('#paymentHistoryTable tbody tr');
+
+            rows.forEach(row => {
+                const lecturer = row.dataset.lecturer;
+                const month = row.dataset.month;
+                
+                const lecturerMatch = lecturerFilter === 'all' || lecturer === lecturerFilter;
+                const monthMatch = !monthFilter || month === monthFilter;
+                
+                row.style.display = (lecturerMatch && monthMatch) ? '' : 'none';
+            });
+        }
+
+        function searchPayments() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#paymentHistoryTable tbody tr');
+
+            rows.forEach(row => {
+                const searchData = row.dataset.search;
+                row.style.display = searchData.includes(searchTerm) ? '' : 'none';
+            });
+        }
+    </script>
+}

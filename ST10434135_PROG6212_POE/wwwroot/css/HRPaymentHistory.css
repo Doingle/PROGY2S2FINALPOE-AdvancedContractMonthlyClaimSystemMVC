@@ -1,0 +1,403 @@
+/* HR Payment History Styling - consistent with seafoam theme */
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7f7;
+    margin: 0;
+    padding: 0;
+}
+
+/* Payment History Wrapper */
+.payment-history-wrapper {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+/* Return Button */
+.return-dashboard {
+    margin-bottom: 20px;
+}
+
+.btn-return {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background-color: #2e8b73;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-return:hover {
+    background-color: #236b58;
+    transform: translateX(-2px);
+}
+
+/* Payment History Card */
+.payment-history-card {
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+    padding: 30px;
+}
+
+/* Header Section */
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.header-section h2 {
+    color: #1a3836;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-section h2 i {
+    color: #2e8b73;
+}
+
+.subheading {
+    color: #4d5d5c;
+    margin: 5px 0 0 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.btn-process-payments, .btn-manage-invoices {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+.btn-process-payments {
+    background-color: #2e8b73;
+    color: white;
+}
+
+.btn-process-payments:hover {
+    background-color: #236b58;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.btn-manage-invoices {
+    background-color: #ffffff;
+    color: #2e8b73;
+    border: 2px solid #2e8b73;
+}
+
+.btn-manage-invoices:hover {
+    background-color: #f0f7f5;
+    color: #236b58;
+    border-color: #236b58;
+}
+
+/* Additional styles for payment and invoice buttons in HR Dashboard */
+.btn-action.payment {
+    background-color: #8e24aa; 
+    color: white;
+}
+
+.btn-action.payment:hover {
+    background-color: #7b1fa2;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.btn-action.invoice {
+    background-color: #ff6f00; 
+    color: white;
+}
+
+.btn-action.invoice:hover {
+    background-color: #ef6c00;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Stats Section */
+.stats-section {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    gap: 20px;
+}
+
+.stat-card {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0px 3px 8px rgba(0,0,0,0.08);
+    padding: 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0px 6px 16px rgba(0,0,0,0.12);
+}
+
+.stat-card h4 {
+    margin-bottom: 10px;
+    color: #2e4f4f;
+    font-size: 14px;
+}
+
+.stat-card p {
+    color: #2e8b73;
+    font-weight: bold;
+    font-size: 1.8rem;
+    margin: 0;
+}
+
+.stat-icon {
+    font-size: 1.8rem;
+    color: #2e8b73;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+/* Payment stats styling */
+.stat-card.payment-pending {
+    border-left: 4px solid #ffc107;
+}
+
+.stat-card.payment-paid {
+    border-left: 4px solid #8e24aa;
+}
+
+.stat-card.payment-total {
+    border-left: 4px solid #28a745;
+}
+
+/* Filter Section */
+.filter-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding: 20px;
+    background: #f8fdfc;
+    border-radius: 10px;
+    border: 1px solid #e1f5f1;
+}
+
+.filter-controls {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.filter-controls label {
+    color: #2e4f4f;
+    font-weight: 500;
+}
+
+.filter-controls select, .filter-controls input {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: white;
+    color: #495057;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-box input {
+    padding: 10px 40px 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+    width: 250px;
+    font-size: 14px;
+}
+
+.search-icon {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+}
+
+/* Table */
+.table-container {
+    overflow-x: auto;
+    border-radius: 10px;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.payment-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.payment-history-table th {
+    background: #f0f7f5;
+    color: #1a3836;
+    font-weight: 600;
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    font-size: 14px;
+}
+
+.payment-history-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.payment-history-table tbody tr:hover {
+    background-color: #f8fdfc;
+}
+
+.payment-history-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Status styling */
+.status {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 12px;
+    color: white;
+}
+
+.status.paid {
+    background-color: #8e24aa; 
+}
+
+/* Invoice Number styling */
+.invoice-link {
+    color: #2e8b73;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.invoice-link:hover {
+    color: #236b58;
+}
+
+.no-invoice {
+    color: #6c757d;
+    font-style: italic;
+}
+
+/* No payments state */
+.no-payments {
+    text-align: center;
+    padding: 60px 20px;
+    color: #6c757d;
+}
+
+.no-payments i {
+    font-size: 4rem;
+    color: #dee2e6;
+    margin-bottom: 20px;
+}
+
+.no-payments h3 {
+    color: #495057;
+    margin-bottom: 10px;
+}
+
+.btn-process-first {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background-color: #2e8b73;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-top: 15px;
+    transition: all 0.3s ease;
+}
+
+.btn-process-first:hover {
+    background-color: #236b58;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .payment-history-wrapper {
+        padding: 15px;
+    }
+
+    .header-section {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .stats-section {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .filter-section {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .filter-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .search-box input {
+        width: 200px;
+    }
+
+    .payment-history-table {
+        font-size: 12px;
+    }
+
+    .payment-history-table th, .payment-history-table td {
+        padding: 8px 6px;
+    }
+
+    .btn-process-payments, .btn-manage-invoices {
+        width: 100%;
+        justify-content: center;
+    }
+}

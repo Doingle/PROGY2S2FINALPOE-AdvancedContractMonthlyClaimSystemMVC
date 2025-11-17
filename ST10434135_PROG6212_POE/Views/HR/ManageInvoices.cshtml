@@ -1,0 +1,367 @@
+﻿@model IEnumerable<ST10434135_PROG6212_POE.Models.Invoice>
+
+@{
+    ViewData["Title"] = "Manage Invoices";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/HRInvoices.css" />
+}
+
+<div class="invoices-wrapper">
+    <!-- Return to Dashboard -->
+    <div class="return-dashboard">
+        <a href="/HR/Dashboard" class="btn-return">← Return to Dashboard</a>
+    </div>
+
+    <div class="invoices-card">
+        <div class="header-section">
+            <h2><i class="fas fa-file-invoice"></i> Invoice Management</h2>
+            <p class="subheading">Generate and manage lecturer payment invoices</p>
+            
+            <div class="header-actions">
+                <button id="btnGenerateInvoices" class="btn-generate-invoices">
+                    <i class="fas fa-plus-circle"></i> Generate New Invoices
+                </button>
+                <a href="/HR/PaymentHistory" class="btn-payment-history">
+                    <i class="fas fa-history"></i> Payment History
+                </a>
+            </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="success-message">
+                <i class="fas fa-check-circle"></i>
+                @TempData["Success"]
+            </div>
+        }
+
+        <!-- Generate Invoices Panel -->
+        <div class="generate-panel">
+            <h3><i class="fas fa-calendar-alt"></i> Generate Invoices for Period</h3>
+            <div class="date-selection">
+                <div class="date-group">
+                    <label for="startDate">Start Date:</label>
+                    <input type="date" id="startDate" />
+                </div>
+                <div class="date-group">
+                    <label for="endDate">End Date:</label>
+                    <input type="date" id="endDate" />
+                </div>
+                <button id="btnGeneratePeriod" class="btn-generate-period">
+                    <i class="fas fa-magic"></i> Generate
+                </button>
+            </div>
+            <div id="generateResult" class="generate-result" style="display: none;"></div>
+        </div>
+
+        <!-- Invoice Statistics -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <i class="fas fa-file-alt stat-icon"></i>
+                <h4>Total Invoices</h4>
+                <p>@Model.Count()</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-money-bill-wave stat-icon"></i>
+                <h4>Total Invoice Amount</h4>
+                <p>R@(Model.Sum(i => i.TotalAmount).ToString("F2"))</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock stat-icon"></i>
+                <h4>This Month's Invoices</h4>
+                <p>@Model.Count(i => i.InvoiceDate.Month == DateTime.Now.Month)</p>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-controls">
+                <label for="statusFilter">Filter by Status:</label>
+                <select id="statusFilter" onchange="filterInvoices()">
+                    <option value="all">All Status</option>
+                    <option value="generated">Generated</option>
+                    <option value="sent">Sent</option>
+                    <option value="paid">Paid</option>
+                </select>
+
+                <label for="monthFilter">Filter by Month:</label>
+                <input type="month" id="monthFilter" onchange="filterInvoices()" />
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search invoices..." onkeyup="searchInvoices()" />
+                <i class="fas fa-search search-icon"></i>
+            </div>
+        </div>
+
+        <!-- Invoices Table -->
+        <div class="table-container">
+            <table class="invoices-table" id="invoicesTable">
+                <thead>
+                    <tr>
+                        <th>Invoice Number</th>
+                        <th>Lecturer</th>
+                        <th>Invoice Date</th>
+                        <th>Period</th>
+                        <th>Total Hours</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var invoice in Model)
+                    {
+                        <tr data-status="@invoice.Status.ToLower()" 
+                            data-month="@invoice.InvoiceDate.ToString("yyyy-MM")"
+                            data-search="@($"{invoice.InvoiceNumber} {invoice.Lecturer?.FullName}".ToLower())">
+                            <td>@invoice.InvoiceNumber</td>
+                            <td>@(invoice.Lecturer?.FullName ?? "N/A")</td>
+                            <td>@invoice.InvoiceDate.ToShortDateString()</td>
+                            <td>@invoice.PeriodStart.ToShortDateString() - @invoice.PeriodEnd.ToShortDateString()</td>
+                            <td>@invoice.TotalHours</td>
+                            <td>R@(invoice.TotalAmount.ToString("F2"))</td>
+                            <td><span class="status @invoice.Status.ToLower()">@invoice.Status</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="@Url.Action("InvoiceDetails", "HR", new { id = invoice.InvoiceId })" 
+                                       class="btn-view" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <button class="btn-download" onclick="downloadInvoice(@invoice.InvoiceId)" title="Download PDF">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="no-invoices">
+                <i class="fas fa-file-invoice"></i>
+                <h3>No Invoices Generated</h3>
+                <p>Generate your first invoices by selecting a date range above.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        //default dates are set to the current month
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            
+            document.getElementById('startDate').value = startOfMonth.toISOString().split('T')[0];
+            document.getElementById('endDate').value = endOfMonth.toISOString().split('T')[0];
+        });
+
+        function filterInvoices() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const monthFilter = document.getElementById('monthFilter').value;
+            const rows = document.querySelectorAll('#invoicesTable tbody tr');
+
+            rows.forEach(row => {
+                const status = row.dataset.status;
+                const month = row.dataset.month;
+                
+                const statusMatch = statusFilter === 'all' || status === statusFilter;
+                const monthMatch = !monthFilter || month === monthFilter;
+                
+                row.style.display = (statusMatch && monthMatch) ? '' : 'none';
+            });
+        }
+
+        function searchInvoices() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#invoicesTable tbody tr');
+
+            rows.forEach(row => {
+                const searchData = row.dataset.search;
+                row.style.display = searchData.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        //pdf download function
+        async function downloadInvoice(invoiceId) {
+            try {
+                //show a loading spinner on the button
+                const button = event.target.closest('button');
+                if (!button) {
+                    console.error('Button not found');
+                    return;
+                }
+
+                const originalHtml = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                button.disabled = true;
+
+                console.log(`Attempting to download invoice ${invoiceId}`);
+
+                //make the download req
+                const response = await fetch(`/HR/DownloadInvoicePdf/${invoiceId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/pdf'
+                    }
+                });
+
+                console.log(`Response status: ${response.status}`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                //getting the response as a blob
+                const blob = await response.blob();
+                
+                console.log(`Blob size: ${blob.size} bytes`);
+
+                if (blob.size === 0) {
+                    throw new Error('Downloaded file is empty');
+                }
+
+                //create a link to download the PDF
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+
+                //ensure file name is set correctly and recieved from server
+                let filename = `Invoice_${invoiceId}_${new Date().toISOString().split('T')[0]}.pdf`;
+                const contentDisposition = response.headers.get('Content-Disposition');
+                if (contentDisposition) {
+                    const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                    if (filenameMatch && filenameMatch[1]) {
+                        filename = filenameMatch[1].replace(/['"]/g, '');
+                    }
+                }
+                
+                link.download = filename;
+                
+                document.body.appendChild(link);
+                link.click();
+                
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+                
+                //showing a success message
+                showMessage('success', 'PDF downloaded successfully!');
+                
+            } catch (error) {
+                console.error('Download error:', error);
+                showMessage('error', 'Failed to download PDF: ' + error.message);
+            } finally {
+                //restores the button state
+                const button = event.target.closest('button');
+                if (button) {
+                    button.innerHTML = '<i class="fas fa-download"></i>';
+                    button.disabled = false;
+                }
+            }
+        }
+
+        //this is the message display function
+        function showMessage(type, message) {
+
+            //removal of existing messages
+            const existingMessages = document.querySelectorAll('.download-message');
+            existingMessages.forEach(msg => msg.remove());
+
+            //creation of new messaged div
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `download-message ${type}-message`;
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 1000;
+                padding: 12px 15px;
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                max-width: 400px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+
+            if (type === 'success') {
+                messageDiv.style.backgroundColor = '#d4edda';
+                messageDiv.style.color = '#155724';
+                messageDiv.style.border = '1px solid #c3e6cb';
+                messageDiv.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
+            } else {
+                messageDiv.style.backgroundColor = '#f8d7da';
+                messageDiv.style.color = '#721c24';
+                messageDiv.style.border = '1px solid #f5c6cb';
+                messageDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ' + message;
+            }
+
+            document.body.appendChild(messageDiv);
+
+            
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.remove();
+                }
+            }, 5000);
+        }
+
+        //this handles the generate invoices button click, to ensure that the user sees the generate panel
+        document.getElementById('btnGeneratePeriod').addEventListener('click', async function() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (!startDate || !endDate) {
+                showMessage('error', 'Please select both start and end dates.');
+                return;
+            }
+
+            if (new Date(startDate) > new Date(endDate)) {
+                showMessage('error', 'Start date cannot be after end date.');
+                return;
+            }
+
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+
+            try {
+                const response = await fetch('/HR/GenerateInvoices', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        startDate: startDate,
+                        endDate: endDate
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('success', result.message);
+                    
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showMessage('error', result.message);
+                }
+            } catch (error) {
+                console.error('Error generating invoices:', error);
+                showMessage('error', 'An error occurred while generating invoices.');
+            }
+
+            this.disabled = false;
+            this.innerHTML = '<i class="fas fa-magic"></i> Generate';
+        });
+    </script>
+}

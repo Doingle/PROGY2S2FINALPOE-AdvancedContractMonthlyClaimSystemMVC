@@ -10,9 +10,10 @@ namespace ST10434135_PROG6212_POE.Data
         {
         }
 
-        //setting up the database sets for User and Claim entities
+        //setting up the database sets for User, Claim and Invoice entities
         public DbSet<User> Users { get; set; }
         public DbSet<Claim> Claims { get; set; }
+        public DbSet<Invoice> Invoices { get; set; } 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -31,6 +32,21 @@ namespace ST10434135_PROG6212_POE.Data
                 .WithMany(u => u.Claims)
                 .HasForeignKey(c => c.LecturerId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            //this block configures Invoice relationships
+            modelBuilder.Entity<Invoice>()
+                .HasOne<User>(i => i.Lecturer)
+                .WithMany()
+                .HasForeignKey(i => i.LecturerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            //this block configures Invoice/Claims relationship
+            modelBuilder.Entity<Claim>()
+                .HasOne<Invoice>()
+                .WithMany(i => i.Claims)
+                .HasForeignKey(c => c.InvoiceNumber)
+                .HasPrincipalKey(i => i.InvoiceNumber)
+                .OnDelete(DeleteBehavior.SetNull);
 
             base.OnModelCreating(modelBuilder);
         }

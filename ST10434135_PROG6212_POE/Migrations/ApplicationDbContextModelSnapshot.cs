@@ -27,19 +27,19 @@ namespace ST10434135_PROG6212_POE.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("DatePaid")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("DateSubmitted")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("HoursWorked")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("InvoiceNumber")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("LecturerId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("LecturerId1")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("LecturerUserId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Status")
@@ -59,31 +59,53 @@ namespace ST10434135_PROG6212_POE.Migrations
 
                     b.HasKey("ClaimId");
 
+                    b.HasIndex("InvoiceNumber");
+
                     b.HasIndex("LecturerId");
-
-                    b.HasIndex("LecturerId1");
-
-                    b.HasIndex("LecturerUserId");
 
                     b.ToTable("Claims");
                 });
 
-            modelBuilder.Entity("ST10434135_PROG6212_POE.Models.Lecturer", b =>
+            modelBuilder.Entity("ST10434135_PROG6212_POE.Models.Invoice", b =>
                 {
-                    b.Property<int>("LecturerId")
+                    b.Property<int>("InvoiceId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<decimal>("HourlyRate")
+                    b.Property<DateTime>("InvoiceDate")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("InvoiceNumber")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.HasKey("LecturerId");
+                    b.Property<int>("LecturerId")
+                        .HasColumnType("INTEGER");
 
-                    b.ToTable("Lecturers");
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PeriodEnd")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PeriodStart")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TotalHours")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("InvoiceId");
+
+                    b.HasIndex("LecturerId");
+
+                    b.ToTable("Invoices");
                 });
 
             modelBuilder.Entity("ST10434135_PROG6212_POE.Models.User", b =>
@@ -137,24 +159,33 @@ namespace ST10434135_PROG6212_POE.Migrations
 
             modelBuilder.Entity("ST10434135_PROG6212_POE.Models.Claim", b =>
                 {
-                    b.HasOne("ST10434135_PROG6212_POE.Models.User", null)
+                    b.HasOne("ST10434135_PROG6212_POE.Models.Invoice", null)
+                        .WithMany("Claims")
+                        .HasForeignKey("InvoiceNumber")
+                        .HasPrincipalKey("InvoiceNumber")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ST10434135_PROG6212_POE.Models.User", "Lecturer")
                         .WithMany("Claims")
                         .HasForeignKey("LecturerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ST10434135_PROG6212_POE.Models.Lecturer", null)
-                        .WithMany("Claims")
-                        .HasForeignKey("LecturerId1");
+                    b.Navigation("Lecturer");
+                });
 
+            modelBuilder.Entity("ST10434135_PROG6212_POE.Models.Invoice", b =>
+                {
                     b.HasOne("ST10434135_PROG6212_POE.Models.User", "Lecturer")
                         .WithMany()
-                        .HasForeignKey("LecturerUserId");
+                        .HasForeignKey("LecturerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Lecturer");
                 });
 
-            modelBuilder.Entity("ST10434135_PROG6212_POE.Models.Lecturer", b =>
+            modelBuilder.Entity("ST10434135_PROG6212_POE.Models.Invoice", b =>
                 {
                     b.Navigation("Claims");
                 });

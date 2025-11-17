@@ -12,7 +12,6 @@ namespace ST10434135_PROG6212_POE.Models
         [Required]
         public int LecturerId { get; set; }
 
-        //set nullabe to avoid errors which were occuring during migrations
         [ForeignKey("LecturerId")]
         public User? Lecturer { get; set; }
 
@@ -34,5 +33,9 @@ namespace ST10434135_PROG6212_POE.Models
         public string SupportingDocPath { get; set; } = string.Empty;
 
         public DateTime DateSubmitted { get; set; } = DateTime.Now;
+
+        public DateTime? DatePaid { get; set; }
+
+        public string? InvoiceNumber { get; set; }
     }
 }
