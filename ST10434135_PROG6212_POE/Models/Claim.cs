@@ -4,7 +4,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ST10434135_PROG6212_POE.Models
 {
-    //claim model representing a lecturer's claim for hours worked - tracks claim details and status accross the application
     public class Claim
     {
         [Key]
@@ -13,25 +12,26 @@ namespace ST10434135_PROG6212_POE.Models
         [Required]
         public int LecturerId { get; set; }
 
+        //set nullabe to avoid errors which were occuring during migrations
         [ForeignKey("LecturerId")]
-        public Lecturer Lecturer { get; set; }
+        public User? Lecturer { get; set; }
 
         [Required]
         [Range(1, 200)]
         public int HoursWorked { get; set; }
 
         [Required]
-        public string Subject { get; set; }
+        public string Subject { get; set; } = string.Empty;
 
         [Required]
         public decimal Total { get; set; }
 
         [Required]
-        public string Status { get; set; } = "Submitted"; 
+        public string Status { get; set; } = "Submitted";
 
-        public string Comments { get; set; }
+        public string Comments { get; set; } = string.Empty;
 
-        public string SupportingDocPath { get; set; }
+        public string SupportingDocPath { get; set; } = string.Empty;
 
         public DateTime DateSubmitted { get; set; } = DateTime.Now;
     }

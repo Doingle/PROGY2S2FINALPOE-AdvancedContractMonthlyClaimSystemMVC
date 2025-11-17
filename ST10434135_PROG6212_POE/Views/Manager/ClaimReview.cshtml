@@ -64,7 +64,7 @@
                                     <td>@claim.ClaimId</td>
                                     <td>@claim.DateSubmitted.ToShortDateString()</td>
                                     <td>@claim.HoursWorked</td>
-                                    <td>@claim.Lecturer.Name</td>
+                                    <td>@(claim.Lecturer?.FullName ?? "N/A")</td>
                                     <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
                                     <td>
                                         @if (claim.Status == "Pending")
@@ -85,7 +85,6 @@
 
 @section Scripts {
     <script>
-        // Existing filter function remains
         function filterTable() {
             var filter = document.getElementById("statusFilter").value;
             var rows = document.querySelectorAll("#claimsTable tbody tr");
@@ -98,7 +97,7 @@
             });
         }
 
-        // Add approval functionality
+        //addition of approve button functionality
         document.querySelectorAll('.btn-approve').forEach(btn => {
             btn.addEventListener('click', async function(e) {
                 e.stopPropagation(); // Prevent row click event
@@ -117,10 +116,8 @@
                         statusSpan.textContent = 'Approved';
                         statusSpan.className = 'status approved';
                         row.dataset.status = 'approved';
-                        // Disable both buttons
                         this.disabled = true;
                         this.nextElementSibling.disabled = true;
-                        // Update row data attribute
                         row.dataset.status = 'approved';
                     }
                 } catch (error) {
@@ -129,7 +126,7 @@
             });
         });
 
-        // Make rows clickable
+        //ensure clickable rows work except on buttons
         document.querySelectorAll('.clickable-row').forEach(row => {
             row.addEventListener('click', function(e) {
                 if (!e.target.classList.contains('btn-approve') && 

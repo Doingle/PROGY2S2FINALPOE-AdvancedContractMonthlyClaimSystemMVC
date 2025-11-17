@@ -104,7 +104,7 @@
                 </div>
                 <div class="info-item">
                     <label>Lecturer Name</label>
-                    <p>@Model.Lecturer.Name</p>
+                    <p>@(Model.Lecturer?.FullName ?? "N/A")</p>
                 </div>
                 <div class="info-item">
                     <label>Hours Worked</label>
@@ -116,7 +116,7 @@
                 </div>
                 <div class="info-item">
                     <label>Hourly Rate</label>
-                    <p>R@(Model.Lecturer.HourlyRate)</p>
+                    <p>R@(Model.Lecturer?.HourlyRate ?? 0)</p>
                 </div>
                 <div class="info-item">
                     <label>Total Amount</label>
@@ -167,9 +167,9 @@
     </div>
 </div>
 
+@* this section script handles the approve button functionality *@
 @section Scripts {
     <script>
-        // Handle approve button clicks
         document.querySelector('.btn-approve')?.addEventListener('click', async function() {
             const claimId = this.dataset.claimId;
             try {
@@ -186,7 +186,6 @@
                     statusSpan.className = 'status pending';
                     this.disabled = true;
                     document.querySelector('.btn-reject').disabled = true;
-                    // Refresh the page after a short delay
                     setTimeout(() => location.reload(), 1000);
                 }
             } catch (error) {

@@ -1,0 +1,147 @@
+﻿@model ST10434135_PROG6212_POE.Models.UserRegistrationViewModel
+
+@{
+    ViewData["Title"] = "Create User";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/HRForms.css" />
+}
+
+<div class="form-wrapper">
+    <!-- Return to Dashboard -->
+    <div class="return-dashboard">
+        <a href="/HR/Dashboard" class="btn-return">← Return to Dashboard</a>
+    </div>
+
+    <div class="form-card">
+        <h2><i class="fas fa-user-plus"></i> Create New User</h2>
+        <p class="subheading">Add a new user to the system and assign their role</p>
+
+        <!-- Display any errors -->
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                @ViewBag.ErrorMessage
+            </div>
+        }
+
+        <!-- Display success message -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="success-message">
+                <i class="fas fa-check-circle"></i>
+                @TempData["Success"]
+            </div>
+        }
+
+        <form method="post" asp-action="CreateUser" asp-controller="HR" class="user-form">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <!-- Personal Information Section -->
+            <div class="form-section">
+                <h3>Personal Information</h3>
+                
+                <div class="form-group">
+                    <label asp-for="FullName">Full Name</label>
+                    <input asp-for="FullName" class="form-input" placeholder="Enter full name" />
+                    <span asp-validation-for="FullName" class="validation-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Email Address</label>
+                    <input asp-for="Email" type="email" class="form-input" placeholder="user@university.com" />
+                    <span asp-validation-for="Email" class="validation-error"></span>
+                </div>
+            </div>
+
+            <!-- Account Information Section -->
+            <div class="form-section">
+                <h3>Account Information</h3>
+                
+                <div class="form-group">
+                    <label asp-for="Username">Username</label>
+                    <input asp-for="Username" class="form-input" placeholder="Enter username" />
+                    <span asp-validation-for="Username" class="validation-error"></span>
+                    <small class="form-hint">Username must be unique and will be used for login</small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Role">User Role</label>
+                    <select asp-for="Role" class="form-input" id="roleSelect" onchange="toggleHourlyRate()">
+                        <option value="">Select a role</option>
+                        <option value="@((int)UserRole.Lecturer)">Lecturer</option>
+                        <option value="@((int)UserRole.Coordinator)">Coordinator</option>
+                        <option value="@((int)UserRole.Manager)">Manager</option>
+                        <option value="@((int)UserRole.HR)">HR Administrator</option>
+                    </select>
+                    <span asp-validation-for="Role" class="validation-error"></span>
+                </div>
+
+                <div class="form-group" id="hourlyRateGroup" style="display: none;">
+                    <label asp-for="HourlyRate">Hourly Rate (R)</label>
+                    <input asp-for="HourlyRate" type="number" step="0.01" min="0" max="10000" class="form-input" placeholder="350.00" />
+                    <span asp-validation-for="HourlyRate" class="validation-error"></span>
+                    <small class="form-hint">Only applicable for Lecturers</small>
+                </div>
+            </div>
+
+            <!-- Security Section -->
+            <div class="form-section">
+                <h3>Security</h3>
+                
+                <div class="form-group">
+                    <label asp-for="Password">Password</label>
+                    <input asp-for="Password" type="password" class="form-input" placeholder="Enter password" />
+                    <span asp-validation-for="Password" class="validation-error"></span>
+                    <small class="form-hint">Password must be at least 6 characters long</small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword">Confirm Password</label>
+                    <input asp-for="ConfirmPassword" type="password" class="form-input" placeholder="Confirm password" />
+                    <span asp-validation-for="ConfirmPassword" class="validation-error"></span>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-user-plus"></i> Create User
+                </button>
+                <a href="/HR/ManageUsers" class="btn-cancel">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleHourlyRate() {
+            const roleSelect = document.getElementById('roleSelect');
+            const hourlyRateGroup = document.getElementById('hourlyRateGroup');
+            const hourlyRateInput = document.querySelector('input[name="HourlyRate"]');
+
+            //ensure the value for Lecturer matches the enum value
+            if (roleSelect.value === '0') {
+                hourlyRateGroup.style.display = 'block';
+                hourlyRateInput.required = true;
+            } else {
+                hourlyRateGroup.style.display = 'none';
+                hourlyRateInput.required = false;
+                hourlyRateInput.value = '0';
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleHourlyRate();
+        });
+    </script>
+
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

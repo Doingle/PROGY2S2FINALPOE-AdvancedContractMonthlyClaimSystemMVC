@@ -36,6 +36,12 @@ namespace ST10434135_PROG6212_POE.Migrations
                     b.Property<int>("LecturerId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("LecturerId1")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LecturerUserId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -54,6 +60,10 @@ namespace ST10434135_PROG6212_POE.Migrations
                     b.HasKey("ClaimId");
 
                     b.HasIndex("LecturerId");
+
+                    b.HasIndex("LecturerId1");
+
+                    b.HasIndex("LecturerUserId");
 
                     b.ToTable("Claims");
                 });
@@ -76,18 +86,80 @@ namespace ST10434135_PROG6212_POE.Migrations
                     b.ToTable("Lecturers");
                 });
 
+            modelBuilder.Entity("ST10434135_PROG6212_POE.Models.User", b =>
+                {
+                    b.Property<int>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("HourlyRate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("ST10434135_PROG6212_POE.Models.Claim", b =>
                 {
-                    b.HasOne("ST10434135_PROG6212_POE.Models.Lecturer", "Lecturer")
+                    b.HasOne("ST10434135_PROG6212_POE.Models.User", null)
                         .WithMany("Claims")
                         .HasForeignKey("LecturerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ST10434135_PROG6212_POE.Models.Lecturer", null)
+                        .WithMany("Claims")
+                        .HasForeignKey("LecturerId1");
+
+                    b.HasOne("ST10434135_PROG6212_POE.Models.User", "Lecturer")
+                        .WithMany()
+                        .HasForeignKey("LecturerUserId");
+
                     b.Navigation("Lecturer");
                 });
 
             modelBuilder.Entity("ST10434135_PROG6212_POE.Models.Lecturer", b =>
+                {
+                    b.Navigation("Claims");
+                });
+
+            modelBuilder.Entity("ST10434135_PROG6212_POE.Models.User", b =>
                 {
                     b.Navigation("Claims");
                 });

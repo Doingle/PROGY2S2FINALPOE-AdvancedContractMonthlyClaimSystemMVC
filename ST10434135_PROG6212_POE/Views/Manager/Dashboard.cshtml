@@ -93,14 +93,14 @@
     <div class="user-profile">
         <i class="fas fa-user-tie"></i>
         <div class="user-info">
-            <span class="user-name">@User.Identity?.Name</span>
+            <span class="user-name">@ViewBag.UserName</span>
             <span class="user-role">Academic Manager</span>
         </div>
     </div>
 
     <!-- Welcome Section -->
     <div class="dashboard-header">
-        <h2>Welcome, @User.Identity?.Name</h2>
+        <h2>Welcome, @ViewBag.UserName</h2>
         <p class="subheading">Manager Dashboard - Final Approval & Quality Control</p>
     </div>
 
@@ -181,10 +181,10 @@
                             
                             <tr data-status="@claim.Status.ToLower()" class="clickable-row" data-href="@Url.Action("ClaimDetails", "Manager", new { id = claim.ClaimId })">
                                 <td>@claim.ClaimId</td>
-                                <td>@claim.Lecturer.Name</td>
+                                <td>@(claim.Lecturer?.FullName ?? "N/A")</td>
                                 <td>@claim.DateSubmitted.ToShortDateString()</td>
                                 <td>@claim.HoursWorked</td>
-                                <td>R@claim.Total.ToString("N2")</td>
+                                <td>R@claim.Total.ToString("F2")</td>
                                 <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
                                 <td>
                                     @if (validation != null)
@@ -232,10 +232,10 @@
                         {
                             <tr data-status="@claim.Status.ToLower()" class="clickable-row" data-href="@Url.Action("ClaimDetails", "Manager", new { id = claim.ClaimId })">
                                 <td>@claim.ClaimId</td>
-                                <td>@claim.Lecturer?.Name</td>
+                                <td>@(claim.Lecturer?.FullName ?? "N/A")</td>
                                 <td>@claim.DateSubmitted.ToShortDateString()</td>
                                 <td>@claim.HoursWorked</td>
-                                <td>R@claim.Total.ToString("N2")</td>
+                                <td>R(@claim.Total.ToString("F2"))</td>
                                 <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
                                 <td>-</td>
                                 <td>
@@ -266,7 +266,6 @@
 
 @section Scripts {
     <script>
-        // Make rows clickable
         document.querySelectorAll('.clickable-row').forEach(row => {
             row.addEventListener('click', function(e) {
                 if (!e.target.classList.contains('btn-approve') && 
@@ -276,7 +275,6 @@
             });
         });
 
-        // Handle individual approve button clicks
         document.querySelectorAll('.btn-approve').forEach(btn => {
             btn.addEventListener('click', async function(e) {
                 e.stopPropagation();
@@ -298,10 +296,11 @@
                         this.nextElementSibling.disabled = true;
                         row.dataset.status = 'approved';
 
-                        // Update validation badge
                         const validationSpan = row.querySelector('.validation-badge');
-                        validationSpan.textContent = 'Completed';
-                        validationSpan.className = 'validation-badge validation-auto';
+                        if (validationSpan) {
+                            validationSpan.textContent = 'Completed';
+                            validationSpan.className = 'validation-badge validation-auto';
+                        }
                     }
                 } catch (error) {
                     console.error('Error approving claim:', error);
@@ -309,7 +308,6 @@
             });
         });
 
-        // Handle manager automatic processing
         document.getElementById('btnProcessManagerAuto').addEventListener('click', async function() {
             this.disabled = true;
             this.textContent = 'Processing Final Approvals...';
@@ -328,7 +326,6 @@
                     resultDiv.textContent = result.message;
                     resultDiv.className = 'auto-result success';
                     
-                    // Refresh after 4 seconds
                     setTimeout(() => location.reload(), 4000);
                 } else {
                     resultDiv.textContent = result.message;
@@ -345,7 +342,6 @@
             this.textContent = 'Process Final Approvals';
         });
 
-        // Get automation statistics
         document.getElementById('btnGetStats').addEventListener('click', async function() {
             try {
                 const response = await fetch('/Manager/GetAutomationStats');
@@ -361,7 +357,6 @@
             }
         });
 
-        // Auto-load stats on page load
         window.addEventListener('load', function() {
             document.getElementById('btnGetStats').click();
         });

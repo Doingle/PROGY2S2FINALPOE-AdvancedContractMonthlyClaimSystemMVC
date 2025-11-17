@@ -1,59 +1,70 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ST10434135_PROG6212_POE.Models;
+using ST10434135_PROG6212_POE.Services;
 
 namespace ST10434135_PROG6212_POE.Controllers
 {
     public class UserAccountController : Controller
     {
-        // GET: Login
+        private readonly AuthenticationService _authService;
+
         //-------------------------------------------------------------------------------------------------------
-        //this method displays the login form for user authentication demonstrtion
+        //constructor initializes user account controller with authentication service
+        public UserAccountController(AuthenticationService authService)
+        {
+            _authService = authService;
+        }
+
+        //-------------------------------------------------------------------------------------------------------
+        //this method displays the login form and clears any existing session data
         [HttpGet]
         public IActionResult Login()
         {
+            // Clear session if user is already logged in
+            HttpContext.Session.Clear();
             return View();
         }
 
-        // POST: Login
         //-------------------------------------------------------------------------------------------------------
-        //this method processes login attempt and redirects to appropriate dashboard
+        //this method processes login attempts and redirects users to role-specific dashboards
         [HttpPost]
-        public IActionResult Login(LoginViewModel model)
+        public async Task<IActionResult> Login(LoginViewModel model)
         {
-            //validate model state
             if (!ModelState.IsValid)
                 return View(model);
 
-            //normalize credentials
-            string username = model.Username.Trim().ToLower();
-            string password = model.Password.Trim();
-
-            //verify password - !!!!basic functionality, for the sole purpose of showcasing login page!!!!
-            if (password != "12345")
+            var user = await _authService.AuthenticateAsync(model.Username, model.Password);
+            
+            if (user == null)
             {
-                ViewBag.ErrorMessage = "Invalid password. please use password 12345 to view login showcase";
+                ViewBag.ErrorMessage = "Invalid username or password.";
                 return View(model);
             }
 
-            //switch case to send the users to thier respective dashboard based on their account type for the login username
-            switch (username)
+            // Set session variables for user tracking
+            HttpContext.Session.SetInt32("UserId", user.UserId);
+            HttpContext.Session.SetString("UserRole", user.Role.ToString());
+            HttpContext.Session.SetString("UserName", user.FullName);
+
+            // Redirect based on user role to appropriate dashboard
+            return user.Role switch
             {
-                case "lecturer":
-                    return RedirectToAction("Dashboard", "Lecturer");
+                UserRole.Lecturer => RedirectToAction("Dashboard", "Lecturer"),
+                UserRole.Coordinator => RedirectToAction("Dashboard", "Coordinator"),
+                UserRole.Manager => RedirectToAction("Dashboard", "Manager"),
+                UserRole.HR => RedirectToAction("Dashboard", "HR"),
+                _ => RedirectToAction("Login")
+            };
+        }
 
-                case "manager":
-                    return RedirectToAction("Dashboard", "Manager");
-
-                case "coordinator":
-                    return RedirectToAction("Dashboard", "Coordinator");
-
-                default:
-                    ViewBag.ErrorMessage = "Invalid username. Use: Lecturer, Manager, or Coordinator to view full web app functionality";
-                    return View(model);
-            }
+        //-------------------------------------------------------------------------------------------------------
+        //this method logs out the current user by clearing session data
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login");
         }
     }
 }
-
 
 //----------------------------------------------------------------------EOF----------------------------------------------------------------------

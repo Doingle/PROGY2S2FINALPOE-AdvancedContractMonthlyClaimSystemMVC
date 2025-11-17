@@ -58,14 +58,14 @@
                             <td>@claim.DateSubmitted.ToShortDateString()</td>
                             <td>@claim.HoursWorked</td>
                             <td>@claim.Subject</td>
-                            <td>@claim.Lecturer.Name</td>
+                            <td>@(claim.Lecturer?.FullName ?? "N/A")</td>
                             <td>R@(claim.Total)</td>
                             <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
                             <td>
                                 @if (claim.Status == "Submitted")
                                 {
-                                    <button class="btn-approve">Approve</button>
-                                    <button class="btn-reject">Reject</button>
+                                    <button class="btn-approve" data-claim-id="@claim.ClaimId">Approve</button>
+                                    <button class="btn-reject" onclick="location.href='@Url.Action("CoordinatorRejectClaim", "Coordinator", new { id = claim.ClaimId })'">Reject</button>
                                 }
                             </td>
                         </tr>
@@ -84,6 +84,33 @@
             row.addEventListener('click', function(e) {
                 if (!e.target.classList.contains('btn-approve') && !e.target.classList.contains('btn-reject')) {
                     window.location.href = this.dataset.href;
+                }
+            });
+        });
+
+        document.querySelectorAll('.btn-approve').forEach(btn => {
+            btn.addEventListener('click', async function(e) {
+                e.stopPropagation();
+                const claimId = this.dataset.claimId;
+                try {
+                    const response = await fetch(`/Coordinator/ApproveClaim/${claimId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (response.ok) {
+                        const row = this.closest('tr');
+                        const statusSpan = row.querySelector('.status');
+                        statusSpan.textContent = 'Pending';
+                        statusSpan.className = 'status pending';
+                        this.disabled = true;
+                        this.nextElementSibling.disabled = true;
+                        row.dataset.status = 'pending';
+                    }
+                } catch (error) {
+                    console.error('Error approving claim:', error);
                 }
             });
         });

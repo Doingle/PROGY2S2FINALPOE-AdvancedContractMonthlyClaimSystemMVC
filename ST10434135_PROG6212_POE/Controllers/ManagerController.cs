@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ST10434135_PROG6212_POE.Data;
+using ST10434135_PROG6212_POE.Filters;
 using ST10434135_PROG6212_POE.Models;
 using ST10434135_PROG6212_POE.Services;
 
 namespace ST10434135_PROG6212_POE.Controllers
 {
+    [AuthorizeRole(UserRole.Manager)]
     public class ManagerController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -23,7 +25,9 @@ namespace ST10434135_PROG6212_POE.Controllers
         //this method presents manager dashboard with claim statistics and validation insights
         public async Task<IActionResult> Dashboard()
         {
-            //fetch recent claims
+            var userName = HttpContext.Session.GetString("UserName");
+            
+            //fetch recent claims with user information
             var claims = await _context.Claims
                 .Include(c => c.Lecturer)
                 .OrderByDescending(c => c.DateSubmitted)
@@ -46,9 +50,10 @@ namespace ST10434135_PROG6212_POE.Controllers
                 .Where(c => c.Status == "Pending")
                 .CountAsync();
 
-            //set dashboard data
+            //set dashboard data with user context
             ViewBag.TotalClaims = await _context.Claims.CountAsync();
             ViewBag.RecentClaims = claims;
+            ViewBag.UserName = userName;
 
             //add validation insights for pending claims
             var pendingClaims = await _context.Claims
@@ -74,7 +79,7 @@ namespace ST10434135_PROG6212_POE.Controllers
         //this method displays all claims for manager review with validation insights
         public async Task<IActionResult> ClaimReview()
         {
-            //retrieve all claims ordered by date
+            //retrieve all claims ordered by date with user details
             var claims = await _context.Claims
                 .Include(c => c.Lecturer)
                 .OrderByDescending(c => c.DateSubmitted)
@@ -103,7 +108,7 @@ namespace ST10434135_PROG6212_POE.Controllers
         //this method shows detailed information for a specific claim with manager validation
         public async Task<IActionResult> ClaimDetails(int id)
         {
-            //fetch claim with lecturer details
+            //fetch claim with user details
             var claim = await _context.Claims
                 .Include(c => c.Lecturer)
                 .FirstOrDefaultAsync(c => c.ClaimId == id);
@@ -135,7 +140,7 @@ namespace ST10434135_PROG6212_POE.Controllers
         [HttpGet]
         public async Task<IActionResult> ManagerRejectClaim(int id)
         {
-            //find claim to reject
+            //find claim to reject with user context
             var claim = await _context.Claims
                 .Include(c => c.Lecturer)
                 .FirstOrDefaultAsync(c => c.ClaimId == id);
@@ -155,11 +160,13 @@ namespace ST10434135_PROG6212_POE.Controllers
         }
 
         //-------------------------------------------------------------------------------------------------------
-        //this method processes claim rejection with manager's feedback
+        //this method processes claim rejection with manager's feedback and user tracking
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ManagerRejectClaim(int id, string reason, string comments)
         {
+            var userName = HttpContext.Session.GetString("UserName");
+            
             //validate rejection reason
             if (string.IsNullOrWhiteSpace(reason))
             {
@@ -175,16 +182,16 @@ namespace ST10434135_PROG6212_POE.Controllers
                 return NotFound();
             }
 
-            //update claim status and comments
+            //update claim status and comments with manager tracking
             claim.Status = "Rejected";
             
-            //format rejection message with timestamp
-            var formattedComments = $"Final Rejection by Manager - Reason: {reason}";
+            //format rejection message with timestamp and manager name
+            var formattedComments = $"Final Rejection by Manager ({userName}) - Reason: {reason}";
             if (!string.IsNullOrEmpty(comments))
             {
                 formattedComments += $"\n{comments}";
             }
-            formattedComments += $"\n[Rejected by manager at {DateTime.Now:yyyy-MM-dd HH:mm}]";
+            formattedComments += $"\n[Rejected by {userName} at {DateTime.Now:yyyy-MM-dd HH:mm}]";
             
             claim.Comments = formattedComments;
             await _context.SaveChangesAsync();
@@ -194,11 +201,13 @@ namespace ST10434135_PROG6212_POE.Controllers
         }
 
         //-------------------------------------------------------------------------------------------------------
-        //this method processes final approval of pending claims
+        //this method processes final approval of pending claims with user tracking
         [HttpPost]
         public async Task<IActionResult> ApproveClaim(int id)
         {
-            //find claim to approve
+            var userName = HttpContext.Session.GetString("UserName");
+            
+            //find claim to approve with user details
             var claim = await _context.Claims
                 .Include(c => c.Lecturer)
                 .FirstOrDefaultAsync(c => c.ClaimId == id);
@@ -214,8 +223,8 @@ namespace ST10434135_PROG6212_POE.Controllers
             //update status to approved
             claim.Status = "Approved";
             
-            //add final approval comment with validation summary
-            var approvalComment = $"[Final approval by manager at {DateTime.Now:yyyy-MM-dd HH:mm}]";
+            //add final approval comment with validation summary and manager name
+            var approvalComment = $"[Final approval by {userName} at {DateTime.Now:yyyy-MM-dd HH:mm}]";
             if (validation.Issues.Any())
             {
                 approvalComment += $"\nManager override applied. Issues noted: {string.Join("; ", validation.Issues)}";

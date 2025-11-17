@@ -48,8 +48,13 @@ POE PART 3:
 
 1. Macro Code (2024). EP 29 Employees Management System With EFCore,MS SQL ASP.NET.CORE,Multiple User Approval Workflows🚀💥. [online] YouTube. Available at: https://www.youtube.com/watch?v=P4eI5TJz2eg [Accessed 13 Nov. 2025].
 
-2. 
+used for: 
+
+2. ASP.NET MVC (2023). Custom Authentication & Authorization in ASP.NET CORE. [online] YouTube. Available at: https://www.youtube.com/watch?v=rgoDxXBkrSY [Accessed 17 Nov. 2025].
+
+used for: Custom Authentication and Authorization implementation in the project. Files: UserAccountController.cs, AuthorizaionRoleAttribute.cs, AutheticationService.cs, UserRegistrationViewModel.cs. Additions to lecturer.cs. 
+Reworking methods in Lecturer, Manager, Coordinator (HR) controllers for authentication and authorization integration.
 
 3. OpenAI ChatGPT 5.0 LLM. Retrieved from ChatGPT: https://chatgpt.com/ [Accessed 13 November 2025]
 
-Used for: Inspiration, debugging, instant code review, new view element and style design assistance, auto claim assesment implementation.
+Used for: Inspiration, debugging, instant code review, new view element and style design assistance, auto claim assesment implementation, authentication Q&A, view and css design consistency. 

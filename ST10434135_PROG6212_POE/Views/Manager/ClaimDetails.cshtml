@@ -32,7 +32,7 @@
                 </div>
                 <div class="info-item">
                     <label>Lecturer Name</label>
-                    <p>@Model.Lecturer.Name</p>
+                    <p>@(Model.Lecturer?.FullName ?? "N/A")</p>
                 </div>
                 <div class="info-item">
                     <label>Hours Worked</label>
@@ -44,7 +44,7 @@
                 </div>
                 <div class="info-item">
                     <label>Hourly Rate</label>
-                    <p>R@(Model.Lecturer.HourlyRate)</p>
+                    <p>R@(Model.Lecturer?.HourlyRate ?? 0)</p>
                 </div>
                 <div class="info-item">
                     <label>Total Amount</label>
@@ -111,9 +111,7 @@
                     const statusSpan = document.querySelector('.status');
                     statusSpan.textContent = 'Approved';
                     statusSpan.className = 'status approved';
-                    // Disable action buttons
                     document.querySelector('.action-buttons').innerHTML = '';
-                    // Optional: Show success message
                     alert('Claim has been approved successfully.');
                 }
             } catch (error) {

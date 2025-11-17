@@ -7,6 +7,7 @@ using Moq;
 using ST10434135_PROG6212_POE.Controllers;
 using ST10434135_PROG6212_POE.Data;
 using ST10434135_PROG6212_POE.Models;
+using ST10434135_PROG6212_POE.Services;
 using Xunit;
 
 namespace ST10434135_PROG6212_POE.Tests.Controllers
@@ -15,26 +16,58 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly CoordinatorController _controller;
+        private readonly AutoClaimSystem _validator;
 
         public CoordinatorControllerTests()
         {
-            //setup test database
             var options = new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
 
             _context = new ApplicationDbContext(options);
+            _validator = new AutoClaimSystem(_context);
             
-            // setup tempdata for controller
             var tempData = new TempDataDictionary(
                 new DefaultHttpContext(), 
                 Mock.Of<ITempDataProvider>()
             );
 
-            _controller = new CoordinatorController(_context)
+            var session = new Mock<ISession>();
+            var httpContext = new Mock<HttpContext>();
+            httpContext.Setup(x => x.Session).Returns(session.Object);
+            session.Setup(x => x.GetString("UserName")).Returns("Test Coordinator");
+
+            _controller = new CoordinatorController(_context, _validator)
             {
-                TempData = tempData
+                TempData = tempData,
+                ControllerContext = new ControllerContext()
+                {
+                    HttpContext = httpContext.Object
+                }
             };
+
+            SetupTestData();
+        }
+
+        private void SetupTestData()
+        {
+            _context.Database.EnsureDeleted();
+            _context.Database.EnsureCreated();
+
+            var testUser = new User
+            {
+                UserId = 1,
+                Username = "testlecturer",
+                FullName = "Test Lecturer",
+                Email = "test@university.com",
+                Role = UserRole.Lecturer,
+                HourlyRate = 350M,
+                PasswordHash = "hashedpassword",
+                IsActive = true,
+                CreatedDate = DateTime.Now
+            };
+            _context.Users.Add(testUser);
+            _context.SaveChanges();
         }
 
         //-------------------------------------------------------------------------------------------------------
@@ -110,13 +143,20 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
         [Fact]
         public async Task ClaimReview_ReturnsAllClaimsInOrder()
         {
-            //create test lecturer
-            var lecturer = new Lecturer
+            //create additional test users for multiple claims
+            var testUser2 = new User
             {
-                Name = "Test Lecturer",
-                HourlyRate = 350M
+                UserId = 2,
+                Username = "testlecturer2",
+                FullName = "Test Lecturer 2",
+                Email = "test2@university.com",
+                Role = UserRole.Lecturer,
+                HourlyRate = 350M,
+                PasswordHash = "hashedpassword",
+                IsActive = true,
+                CreatedDate = DateTime.Now
             };
-            _context.Lecturers.Add(lecturer);
+            _context.Users.Add(testUser2);
             await _context.SaveChangesAsync();
 
             //create test claims with different dates
@@ -129,7 +169,7 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
                     HoursWorked = 10,
                     Comments = "Test Comments 1",
                     SupportingDocPath = "/uploads/test1.pdf",
-                    LecturerId = lecturer.LecturerId,
+                    LecturerId = 1,
                     Status = "Submitted",
                     Total = 3500M
                 },
@@ -140,7 +180,7 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
                     HoursWorked = 8,
                     Comments = "Test Comments 2",
                     SupportingDocPath = "/uploads/test2.pdf",
-                    LecturerId = lecturer.LecturerId,
+                    LecturerId = 2,
                     Status = "Submitted",
                     Total = 2800M
                 }
@@ -158,6 +198,61 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
             var modelList = model.ToList();
             Assert.Equal(2, modelList.Count);
             Assert.Equal(claims[1].DateSubmitted.Date, modelList.First().DateSubmitted.Date);
+        }
+
+        //-------------------------------------------------------------------------------------------------------
+        //this test validates dashboard statistics calculation
+        [Fact]
+        public async Task Dashboard_DisplaysCorrectStatistics()
+        {
+            //setup test claims with various statuses
+            var currentDate = DateTime.Now;
+            var claims = new List<Claim>
+            {
+                new Claim 
+                { 
+                    Status = "Submitted", 
+                    DateSubmitted = currentDate,
+                    Subject = "Test Subject 1",
+                    HoursWorked = 10,
+                    Comments = "Test Comments 1",
+                    SupportingDocPath = "/uploads/test1.pdf",
+                    LecturerId = 1,
+                    Total = 3500M
+                },
+                new Claim 
+                { 
+                    Status = "Pending", 
+                    DateSubmitted = currentDate,
+                    Subject = "Test Subject 2",
+                    HoursWorked = 8,
+                    Comments = "Test Comments 2",
+                    SupportingDocPath = "/uploads/test2.pdf",
+                    LecturerId = 1,
+                    Total = 2800M
+                },
+                new Claim 
+                { 
+                    Status = "Approved", 
+                    DateSubmitted = currentDate,
+                    Subject = "Test Subject 3",
+                    HoursWorked = 5,
+                    Comments = "Test Comments 3",
+                    SupportingDocPath = "/uploads/test3.pdf",
+                    LecturerId = 1,
+                    Total = 1750M
+                }
+            };
+            await _context.Claims.AddRangeAsync(claims);
+            await _context.SaveChangesAsync();
+
+            //retrieve dashboard data
+            var result = await _controller.Dashboard();
+
+            //verify statistics calculations
+            Assert.Equal(1, _controller.ViewBag.SubmittedClaims); // Submitted
+            Assert.Equal(1, _controller.ViewBag.PendingClaims);    // Pending
+            Assert.Equal(3, _controller.ViewBag.TotalClaims);      // All claims
         }
 
         public void Dispose()

@@ -17,10 +17,14 @@ namespace ST10434135_PROG6212_POE.Services
         private const decimal AUTO_APPROVE_THRESHOLD = 3500m;
         private const int AUTO_APPROVE_MAX_HOURS = 10;
 
-        //manager validation thresholds (more permissive)
-        private const decimal MANAGER_AUTO_APPROVE_THRESHOLD = 7000m; //managers can auto-approve larger amounts
-        private const int MANAGER_AUTO_APPROVE_MAX_HOURS = 25;        //managers can auto-approve more hours
-        private const decimal HIGH_VALUE_THRESHOLD = 15000m;          //requires special attention
+        //manager validation thresholds 
+
+        //managers can automatically approve larger amounts
+        private const decimal MANAGER_AUTO_APPROVE_THRESHOLD = 7000m;
+        //managers can automatically approve more hours
+        private const int MANAGER_AUTO_APPROVE_MAX_HOURS = 25;
+        //requires special attention in the case of claims > R15000
+        private const decimal HIGH_VALUE_THRESHOLD = 15000m;          
 
         //-------------------------------------------------------------------------------------------------------
         //constructor initializes validator with database context
@@ -30,7 +34,7 @@ namespace ST10434135_PROG6212_POE.Services
         }
 
         //-------------------------------------------------------------------------------------------------------
-        //validates a claim and returns recommendation for coordinators
+        //this method validates a claim and returns recommendation for coordinators
         public async Task<ValidationResult> ValidateClaimAsync(Claim claim)
         {
             var result = new ValidationResult();
@@ -51,7 +55,7 @@ namespace ST10434135_PROG6212_POE.Services
             }
 
             //check hourly rate
-            var lecturer = await _context.Lecturers.FindAsync(claim.LecturerId);
+            var lecturer = await _context.Users.FindAsync(claim.LecturerId);
             if (lecturer?.HourlyRate > MAX_HOURLY_RATE)
             {
                 result.Issues.Add($"High rate: R{lecturer.HourlyRate} exceeds R{MAX_HOURLY_RATE}");
@@ -83,13 +87,13 @@ namespace ST10434135_PROG6212_POE.Services
         }
 
         //-------------------------------------------------------------------------------------------------------
-        //validates a pending claim for manager approval with different thresholds
+        //this method validates a pending claim for manager approval with different thresholds
         public async Task<ManagerValidationResult> ValidateClaimForManagerAsync(Claim claim)
         {
             var result = new ManagerValidationResult();
 
             //check for calculation errors (critical)
-            var lecturer = await _context.Lecturers.FindAsync(claim.LecturerId);
+            var lecturer = await _context.Users.FindAsync(claim.LecturerId);
             var expectedTotal = claim.HoursWorked * (lecturer?.HourlyRate ?? 0);
             if (Math.Abs(claim.Total - expectedTotal) > 1)
             {
@@ -110,7 +114,8 @@ namespace ST10434135_PROG6212_POE.Services
 
             //check monthly totals for this lecturer
             var monthlyTotal = await GetMonthlyTotalAsync(claim.LecturerId, claim.DateSubmitted);
-            if (monthlyTotal + claim.Total > 25000m) //monthly threshold
+            //monthly threshold for 
+            if (monthlyTotal + claim.Total > 25000m) 
             {
                 result.Issues.Add($"High monthly total: R{monthlyTotal + claim.Total:N2} for this lecturer");
                 result.Recommendation = "Manual Review";
@@ -125,7 +130,7 @@ namespace ST10434135_PROG6212_POE.Services
                 result.Priority = "Medium";
             }
 
-            //manager auto-approval criteria (more lenient than coordinator)
+            //manager auto-approval criteria 
             if (result.Issues.Count == 0 && 
                 claim.Total <= MANAGER_AUTO_APPROVE_THRESHOLD && 
                 claim.HoursWorked <= MANAGER_AUTO_APPROVE_MAX_HOURS)
@@ -143,7 +148,7 @@ namespace ST10434135_PROG6212_POE.Services
         }
 
         //-------------------------------------------------------------------------------------------------------
-        //process automatic approvals for submitted claims (coordinator level)
+        //this method processes automatic approvals for submitted claims 
         public async Task<ProcessingResult> ProcessAutomaticApprovalsAsync()
         {
             var result = new ProcessingResult();
@@ -178,7 +183,7 @@ namespace ST10434135_PROG6212_POE.Services
         }
 
         //-------------------------------------------------------------------------------------------------------
-        //process automatic final approvals for pending claims (manager level)
+        //this method processes automatic final approvals for pending claims 
         public async Task<ManagerProcessingResult> ProcessManagerAutomaticApprovalsAsync()
         {
             var result = new ManagerProcessingResult();
@@ -214,7 +219,7 @@ namespace ST10434135_PROG6212_POE.Services
         }
 
         //-------------------------------------------------------------------------------------------------------
-        //gets monthly hours worked for a specific lecturer
+        //this method gets monthly hours worked for a specific lecturer
         private async Task<int> GetMonthlyHoursAsync(int lecturerId, DateTime date)
         {
             return await _context.Claims
@@ -226,7 +231,7 @@ namespace ST10434135_PROG6212_POE.Services
         }
 
         //-------------------------------------------------------------------------------------------------------
-        //gets monthly total earnings for a specific lecturer
+        //this method gets monthly total earnings for a specific lecturer
         private async Task<decimal> GetMonthlyTotalAsync(int lecturerId, DateTime date)
         {
             return await _context.Claims
@@ -273,3 +278,5 @@ namespace ST10434135_PROG6212_POE.Services
         public int TotalProcessed { get; set; }
     }
 }
+
+//----------------------------------------------------------------------EOF----------------------------------------------------------------------

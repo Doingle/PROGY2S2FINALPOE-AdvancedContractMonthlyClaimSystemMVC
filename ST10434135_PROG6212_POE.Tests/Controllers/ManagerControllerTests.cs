@@ -6,6 +6,7 @@ using Moq;
 using ST10434135_PROG6212_POE.Controllers;
 using ST10434135_PROG6212_POE.Data;
 using ST10434135_PROG6212_POE.Models;
+using ST10434135_PROG6212_POE.Services;
 using System.Text.Json;
 using Xunit;
 
@@ -15,26 +16,58 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly ManagerController _controller;
+        private readonly AutoClaimSystem _validator;
 
         public ManagerControllerTests()
         {
-            //setup test database
             var options = new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
 
             _context = new ApplicationDbContext(options);
+            _validator = new AutoClaimSystem(_context);
             
-            //setup tempdata for controller
             var tempData = new TempDataDictionary(
                 new DefaultHttpContext(), 
                 Mock.Of<ITempDataProvider>()
             );
 
-            _controller = new ManagerController(_context)
+            var session = new Mock<ISession>();
+            var httpContext = new Mock<HttpContext>();
+            httpContext.Setup(x => x.Session).Returns(session.Object);
+            session.Setup(x => x.GetString("UserName")).Returns("Test Manager");
+
+            _controller = new ManagerController(_context, _validator)
             {
-                TempData = tempData
+                TempData = tempData,
+                ControllerContext = new ControllerContext()
+                {
+                    HttpContext = httpContext.Object
+                }
             };
+
+            SetupTestData();
+        }
+
+        private void SetupTestData()
+        {
+            _context.Database.EnsureDeleted();
+            _context.Database.EnsureCreated();
+
+            var testUser = new User
+            {
+                UserId = 1,
+                Username = "testlecturer",
+                FullName = "Test Lecturer",
+                Email = "test@university.com",
+                Role = UserRole.Lecturer,
+                HourlyRate = 350M,
+                PasswordHash = "hashedpassword",
+                IsActive = true,
+                CreatedDate = DateTime.Now
+            };
+            _context.Users.Add(testUser);
+            _context.SaveChanges();
         }
 
         //-------------------------------------------------------------------------------------------------------
@@ -132,7 +165,6 @@ namespace ST10434135_PROG6212_POE.Tests.Controllers
             //verify error handling
             var redirectResult = Assert.IsType<RedirectToActionResult>(result);
             Assert.Equal("ClaimReview", redirectResult.ActionName);
-            // Update the assertion to match the actual error message format
             Assert.Equal("A reason must be selected to reject the claim.", _controller.TempData["Error"]);
         }
 

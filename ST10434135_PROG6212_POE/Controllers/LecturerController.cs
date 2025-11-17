@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ST10434135_PROG6212_POE.Data;
+using ST10434135_PROG6212_POE.Filters;
 using ST10434135_PROG6212_POE.Models;
-
-//fully updated lecturer controller for POE part 2, switching from a skeleton to navigate GUI, to a fully functional controller with all CRUD operations for lecturer claims
 
 namespace ST10434135_PROG6212_POE.Controllers
 {
+    [AuthorizeRole(UserRole.Lecturer)]
     public class LecturerController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -20,34 +20,26 @@ namespace ST10434135_PROG6212_POE.Controllers
 
         //-------------------------------------------------------------------------------------------------------
         //this method displays lecturer dashboard with claims overview and statistics
-        public IActionResult Dashboard()
+        public async Task<IActionResult> Dashboard()
         {
-            //get or create demo lecturer
-            var lecturer = _context.Lecturers.FirstOrDefault();
-            if (lecturer == null)
-            {
-                lecturer = new Lecturer { Name = "Demo Lecturer", HourlyRate = 350 };
-                _context.Lecturers.Add(lecturer);
-                _context.SaveChanges();
-            }
+            var userId = HttpContext.Session.GetInt32("UserId");
+            var user = await _context.Users.FindAsync(userId);
+            
+            if (user == null)
+                return RedirectToAction("Login", "UserAccount");
 
-            //fetch lecturer's claims
-            var claims = _context.Claims
-                .Include(c => c.Lecturer)
-                .Where(c => c.LecturerId == lecturer.LecturerId)
-                .ToList();
+            var claims = await _context.Claims
+                .Where(c => c.LecturerId == userId)
+                .ToListAsync();
 
-            //prepare recent claims for display
             ViewBag.RecentClaims = claims
                 .OrderByDescending(c => c.DateSubmitted)
                 .Take(3)
                 .ToList();
 
-            //calculate dashboard statistics
             var currentMonth = DateTime.Now.Month;
             var currentYear = DateTime.Now.Year;
 
-            //compute claim statistics
             ViewBag.PendingClaims = claims.Count(c => c.Status == "Submitted");
             ViewBag.TotalClaims = claims.Count;
             ViewBag.MonthlyEarnings = claims
@@ -55,11 +47,11 @@ namespace ST10434135_PROG6212_POE.Controllers
                             c.DateSubmitted.Month == currentMonth && 
                             c.DateSubmitted.Year == currentYear)
                 .Sum(c => c.Total);
+            ViewBag.UserName = user.FullName;
 
             return View();
         }
 
-        // GET: Lecturer/CreateClaim
         //-------------------------------------------------------------------------------------------------------
         //this method displays the claim creation form or resubmission form
         [HttpGet]
@@ -81,7 +73,6 @@ namespace ST10434135_PROG6212_POE.Controllers
             return View();
         }
 
-        // POST: Lecturer/CreateClaim
         //-------------------------------------------------------------------------------------------------------
         //this method processes new claim submission or claim resubmission
         [HttpPost]
@@ -91,39 +82,37 @@ namespace ST10434135_PROG6212_POE.Controllers
         {
             try
             {
-                //verify lecturer exists
-                var lecturer = _context.Lecturers.FirstOrDefault();
-                if (lecturer == null)
+                var userId = HttpContext.Session.GetInt32("UserId");
+                var user = await _context.Users.FindAsync(userId);
+                
+                if (user == null)
                 {
-                    TempData["Error"] = "Lecturer not found. Please try again.";
-                    return RedirectToAction("Dashboard");
+                    TempData["Error"] = "User not found. Please log in again.";
+                    return RedirectToAction("Login", "UserAccount");
                 }
 
-                //validate inputs
                 if (string.IsNullOrWhiteSpace(subject))
                 {
-                    TempData["Error"] = "An error occurred while submitting your claim. Please try again.";
+                    TempData["Error"] = "Subject is required.";
                     return RedirectToAction("ClaimHistory");
                 }
 
-                string filePath = null;
+                string filePath = "/uploads/no-document.pdf";
 
-                // Validate file if provided
                 if (supportingDocs != null)
                 {
-                    // Check file type
                     var allowedTypes = new[] { ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".png", ".jpg", ".jpeg" };
                     var extension = Path.GetExtension(supportingDocs.FileName).ToLowerInvariant();
+                    
                     if (!allowedTypes.Contains(extension))
                     {
-                        TempData["Error"] = "An error occurred while submitting your claim. Please try again.";
+                        TempData["Error"] = "Invalid file type. Please upload a valid document.";
                         return RedirectToAction("ClaimHistory");
                     }
 
-                    // Check file size (5MB limit)
                     if (supportingDocs.Length > 5 * 1024 * 1024)
                     {
-                        TempData["Error"] = "An error occurred while submitting your claim. Please try again.";
+                        TempData["Error"] = "File size must be less than 5MB.";
                         return RedirectToAction("ClaimHistory");
                     }
 
@@ -138,32 +127,20 @@ namespace ST10434135_PROG6212_POE.Controllers
                     }
                 }
 
-                // If this is a resubmission, get the original claim's file path
-                if (resubmitClaimId.HasValue && string.IsNullOrEmpty(filePath))
-                {
-                    var originalClaim = await _context.Claims.FindAsync(resubmitClaimId.Value);
-                    filePath = originalClaim?.SupportingDocPath;
-                }
-
-                // If no file path is available, use a default value
-                if (string.IsNullOrEmpty(filePath))
-                {
-                    filePath = "/uploads/no-document.pdf";
-                }
-
                 var claim = new Claim
                 {
-                    LecturerId = lecturer.LecturerId,
+                    LecturerId = user.UserId,
                     HoursWorked = hours,
                     Subject = subject,
                     Comments = comments ?? "",
                     SupportingDocPath = filePath,
-                    Total = hours * lecturer.HourlyRate,
+                    Total = hours * user.HourlyRate,
                     Status = "Submitted"
                 };
 
                 _context.Claims.Add(claim);
                 await _context.SaveChangesAsync();
+                
                 TempData["Success"] = "Claim submitted successfully!";
                 return RedirectToAction("ClaimHistory");
             }
@@ -176,14 +153,13 @@ namespace ST10434135_PROG6212_POE.Controllers
 
         //-------------------------------------------------------------------------------------------------------
         //this method displays lecturer's claim history in chronological order
-        public IActionResult ClaimHistory()
+        public async Task<IActionResult> ClaimHistory()
         {
-            //get lecturer's claims
-            var lecturer = _context.Lecturers.FirstOrDefault();
-            var claims = _context.Claims
-                .Where(c => c.LecturerId == lecturer.LecturerId)
+            var userId = HttpContext.Session.GetInt32("UserId");
+            var claims = await _context.Claims
+                .Where(c => c.LecturerId == userId)
                 .OrderByDescending(c => c.DateSubmitted)
-                .ToList();
+                .ToListAsync();
 
             return View(claims);
         }
@@ -192,10 +168,10 @@ namespace ST10434135_PROG6212_POE.Controllers
         //this method shows rejection details for a specific claim
         public async Task<IActionResult> LecturerReviewRejection(int id)
         {
-            //fetch rejected claim details
+            var userId = HttpContext.Session.GetInt32("UserId");
             var claim = await _context.Claims
                 .Include(c => c.Lecturer)
-                .FirstOrDefaultAsync(c => c.ClaimId == id);
+                .FirstOrDefaultAsync(c => c.ClaimId == id && c.LecturerId == userId);
 
             if (claim == null || claim.Status != "Rejected")
             {

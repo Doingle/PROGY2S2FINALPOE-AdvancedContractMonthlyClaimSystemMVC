@@ -1,0 +1,121 @@
+﻿@{
+    ViewData["Title"] = "HR Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/HRDashboard.css" />
+}
+
+<div class="dashboard-wrapper">
+    <!-- User Profile Section -->
+    <div class="user-profile">
+        <i class="fas fa-user-shield"></i>
+        <div class="user-info">
+            <span class="user-name">@ViewBag.UserName</span>
+            <span class="user-role">HR Administrator</span>
+        </div>
+    </div>
+
+    <!-- Welcome Card -->
+    <div class="welcome-card">
+        <h2>Welcome, @ViewBag.UserName</h2>
+        <p class="subheading">Manage users and system access efficiently</p>
+
+        <div class="action-buttons">
+            <a href="/HR/CreateUser" class="btn-action primary">
+                <i class="fas fa-user-plus"></i> Create User
+            </a>
+            <a href="/HR/ManageUsers" class="btn-action secondary">
+                <i class="fas fa-users-cog"></i> Manage Users
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-section">
+        <div class="stat-card">
+            <i class="fas fa-users stat-icon"></i>
+            <h4>Total Users</h4>
+            <p>@ViewBag.TotalUsers</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-user-check stat-icon"></i>
+            <h4>Active Users</h4>
+            <p>@ViewBag.ActiveUsers</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-user-clock stat-icon"></i>
+            <h4>Recent Registrations</h4>
+            <p>@(ViewBag.RecentUsers?.Count ?? 0)</p>
+        </div>
+    </div>
+
+    <!-- Recent Users -->
+    <div class="users-section">
+        <h3><i class="fas fa-history"></i> Recent Users</h3>
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in ViewBag.RecentUsers ?? new List<ST10434135_PROG6212_POE.Models.User>())
+                {
+                    <tr>
+                        <td>@user.UserId</td>
+                        <td>@user.FullName</td>
+                        <td>@user.Username</td>
+                        <td><span class="role @user.Role.ToString().ToLower()">@user.Role</span></td>
+                        <td><span class="status @(user.IsActive ? "active" : "inactive")">@(user.IsActive ? "Active" : "Inactive")</span></td>
+                        <td>
+                            @if (user.Username != "hr")
+                            {
+                                <a href="@Url.Action("EditUser", "HR", new { id = user.UserId })" 
+                                   class="btn-edit-user">Edit</a>
+                            }
+                            else
+                            {
+                                <span class="protected-user">Protected</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        
+        <!-- View All Button -->
+        <div class="view-all">
+            <a href="@Url.Action("ManageUsers", "HR")">View All Users →</a>
+        </div>
+    </div>
+
+    <!-- System Information Card -->
+    <div class="system-info-card">
+        <h3><i class="fas fa-cog"></i> System Information</h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label">Lecturers:</span>
+                <span class="info-value">@(ViewBag.UserStats?.Lecturers ?? 0)</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Coordinators:</span>
+                <span class="info-value">@(ViewBag.UserStats?.Coordinators ?? 0)</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Managers:</span>
+                <span class="info-value">@(ViewBag.UserStats?.Managers ?? 0)</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">HR Admins:</span>
+                <span class="info-value">@(ViewBag.UserStats?.HRAdmins ?? 1)</span>
+            </div>
+        </div>
+    </div>
+</div>
