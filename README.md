@@ -44,7 +44,6 @@ expanded oversight for auditing, reporting, and staff management.
     <li>Clone the repository using the green Code button.</li>
     <li>Open Visual Studio 2022 and select "Clone a Repository". Paste the repository link.</li>
     <li>Allow the project to load, restore dependencies, then press <strong>F5</strong> to run the system.</li>
-    <li>To preview individual UI pages, open Solution Explorer, navigate to a .cshtml file, right-click, and choose "View in Browser".</li>
 </ol>
 <hr>
 
