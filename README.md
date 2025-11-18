@@ -27,13 +27,14 @@
 <p>
 The Contract Monthly Claim System (CMCS) is a web-based ASP.NET Core MVC application built on .NET 8 LTS 
 and backed by an SQLite database. It manages the lifecycle of monthly claims submitted by lecturers, reviewed 
-by coordinators, and approved by managers. The system includes dashboards, data-driven views, status workflows, 
-file uploads, notifications, and calculations for lecturer claim totals.
+by coordinators, and approved by managers. The system includes dashboards, data driven views, status workflows, 
+file uploads, consistent status tracking throughout the workflow, automatic claim processing, 
+and calculations for lecturer claim totals.
 </p>
 
 <p>
 The goal of the CMCS is to streamline claim processing, reduce manual administrative work, and provide 
-role-specific interfaces for efficient approval and record management. The HR administrator role provides 
+role specific interfaces for efficient approval and record management. The HR administrator role provides 
 expanded oversight for auditing, reporting, and staff management.
 </p>
 <hr>
@@ -89,10 +90,10 @@ expanded oversight for auditing, reporting, and staff management.
 
 <h2 id="highlights">Project Highlights</h2>
 <ul>
-    <li>Role-based dashboards for Lecturer, Coordinator, Manager, and HR users.</li>
+    <li>Role based dashboards for Lecturer, Coordinator, Manager, and HR users.</li>
     <li>Custom authentication and authorization implemented without ASP.NET Identity.</li>
     <li>SQLite database with EF Core for structured claim and user management.</li>
-    <li>Modern GUI using a seafoam-themed palette for consistency and accessibility.</li>
+    <li>Modern GUI using a seafoam themed palette for consistency and accessibility.</li>
     <li>File upload validation for supporting documentation.</li>
     <li>Status workflow supporting Submitted → Pending → Approved/Rejected processes.</li>
     <li>LINQ-based calculations for lecturer hours and pay totals.</li>
@@ -117,7 +118,7 @@ expanded oversight for auditing, reporting, and staff management.
         Functional invoice pages are rendered using HTML templates and exported as downloadable PDF files.
     </li>
     <li><strong>Enhanced Claim Logic:</strong>  
-        Additional validation rules and structured claim-handling logic to improve accuracy and workflow consistency.
+        Additional validation rules and structured claim handling logic to improve accuracy and workflow consistency.
     </li>
     <li><strong>Improved System Integration:</strong>  
         Better cohesion between UI, controllers, and database structures, enabling smoother navigation and processing.
