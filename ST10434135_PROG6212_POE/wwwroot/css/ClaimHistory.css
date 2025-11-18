@@ -14,6 +14,7 @@ body {
     background: #f5f7f7;
     margin: 0;
     padding: 0;
+    background-color: #BEBEBE;
 }
 
 /* claim-history-wrapper - this wrapper handles centering and spacing of the claim history page content by setting max width, margins, and padding */
