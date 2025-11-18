@@ -1,94 +1,130 @@
-# Seafoam University CMCS
-### PROG6212 POE Part 2 | By ST10434135
+<h1>Seafoam University CMCS</h1>
+<h2>PROG6212 POE Part 3 | By ST10434135</h2>
+<hr>
 
----
+<h3>Contents</h3>
+<ul>
+    <li><a href="#video">Video Presentation</a></li>
+    <li><a href="#powerpoint">PowerPoint Presentation</a></li>
+    <li><a href="#description">Description</a></li>
+    <li><a href="#run">How to Run the Project</a></li>
+    <li><a href="#login">Login Instructions</a></li>
+    <li><a href="#browser">Recommended Browser</a></li>
+    <li><a href="#highlights">Project Highlights</a></li>
+    <li><a href="#part3">New Additions for Part 3</a></li>
+    <li><a href="#references">References</a></li>
+</ul>
+<hr>
 
-## 📑 Contents
-- 📖 Description  
-- 🚀 How to Run the Project
-- 🔐 Login Instructions 
-- 💻 Recommended Browser  
-- 🌟 Project Highlights  
-- 📂 References  
+<h2 id="video">Video Presentation</h2>
+<p>[Placeholder for video presentation link]</p>
 
----
+<h2 id="powerpoint">PowerPoint Presentation</h2>
+<p>[Placeholder for PowerPoint presentation link]</p>
+<hr>
 
-## 📖 Description
-The Contract Monthly Claim System (CMCS) has been updated in Part 2 to include full functionality and backend integration alongside the GUI showcase. This application now allows lecturers, coordinators, and managers to perform real claim management tasks in a role-specific environment.
+<h2 id="description">Description</h2>
+<p>
+The Contract Monthly Claim System (CMCS) is a web-based ASP.NET Core MVC application built on .NET 8 LTS 
+and backed by an SQLite database. It manages the lifecycle of monthly claims submitted by lecturers, reviewed 
+by coordinators, and approved by managers. The system includes dashboards, data-driven views, status workflows, 
+file uploads, notifications, and calculations for lecturer claim totals.
+</p>
 
-New and updated functionality includes:
+<p>
+The goal of the CMCS is to streamline claim processing, reduce manual administrative work, and provide 
+role-specific interfaces for efficient approval and record management. The HR administrator role provides 
+expanded oversight for auditing, reporting, and staff management.
+</p>
+<hr>
 
-Lecturers can:
+<h2 id="run">How to Run the Project</h2>
+<ol>
+    <li>Clone the repository using the green Code button.</li>
+    <li>Open Visual Studio 2022 and select "Clone a Repository". Paste the repository link.</li>
+    <li>Allow the project to load, restore dependencies, then press <strong>F5</strong> to run the system.</li>
+    <li>To preview individual UI pages, open Solution Explorer, navigate to a .cshtml file, right-click, and choose "View in Browser".</li>
+</ol>
+<hr>
 
-- Create claims through a fully functional form.
-- Upload supporting documents with file type and size validation.
-- View submitted claims and their current status.
-- See the reason for any rejected claims.
-- Monitor live stats about their claims in the quick stats section on the dashboard.
-- Navigational links between views now work.
-- Data Binding: All claim data is bound to a SQLite database using a data model (AppDbContext).
+<h2 id="login">Login Instructions</h2>
+<p>Use the following accounts to test each role:</p>
 
-Coordinators can:
+<table>
+    <thead>
+        <tr>
+            <th>Role</th>
+            <th>Username</th>
+            <th>Password</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Lecturer</td>
+            <td>dylan</td>
+            <td>12345</td>
+        </tr>
+        <tr>
+            <td>Coordinator</td>
+            <td>kim</td>
+            <td>12345</td>
+        </tr>
+        <tr>
+            <td>Manager</td>
+            <td>nigel</td>
+            <td>12345</td>
+        </tr>
+        <tr>
+            <td>HR Admin</td>
+            <td>hr</td>
+            <td>hr123</td>
+        </tr>
+    </tbody>
+</table>
+<hr>
 
-- View real claim data.
-- Approve claims (status becomes Pending) or reject claims.
+<h2 id="browser">Recommended Browser</h2>
+<p>Google Chrome is recommended for consistent rendering and reliable PDF generation.</p>
+<hr>
 
-Managers can:
+<h2 id="highlights">Project Highlights</h2>
+<ul>
+    <li>Role-based dashboards for Lecturer, Coordinator, Manager, and HR users.</li>
+    <li>Custom authentication and authorization implemented without ASP.NET Identity.</li>
+    <li>SQLite database with EF Core for structured claim and user management.</li>
+    <li>Modern GUI using a seafoam-themed palette for consistency and accessibility.</li>
+    <li>File upload validation for supporting documentation.</li>
+    <li>Status workflow supporting Submitted → Pending → Approved/Rejected processes.</li>
+    <li>LINQ-based calculations for lecturer hours and pay totals.</li>
+    <li>Real-time statistics displayed on dashboards.</li>
+    <li>Invoice generation using HTML templates converted into downloadable PDFs.</li>
+    <li>Responsive, clean UI built with reusable components and FontAwesome icons.</li>
+</ul>
+<hr>
 
-- Accept pending claims (status becomes Approved).
-- Reject claims with a reason dropdown and comments form, which lecturers can view.
+<h2 id="part3">New Additions for Part 3</h2>
+<p>The following functionality has been introduced specifically for Part 3:</p>
 
-GUI Enhancements:
+<ul>
+    <li><strong>Custom Authentication System:</strong>  
+        Implemented without using ASP.NET Identity. User accounts, passwords, and role assignments are stored in SQLite.  
+        Login sessions use lightweight logic to validate credentials and maintain authorization state.
+    </li>
+    <li><strong>HR Administrator Role:</strong>  
+        A new elevated role with broader access for oversight, auditing, staff management, and system reporting.
+    </li>
+    <li><strong>Invoice PDF Generation:</strong>  
+        Functional invoice pages are rendered using HTML templates and exported as downloadable PDF files.
+    </li>
+    <li><strong>Enhanced Claim Logic:</strong>  
+        Additional validation rules and structured claim-handling logic to improve accuracy and workflow consistency.
+    </li>
+    <li><strong>Improved System Integration:</strong>  
+        Better cohesion between UI, controllers, and database structures, enabling smoother navigation and processing.
+    </li>
+</ul>
+<hr>
 
-- Super basic login functionality to showcase user roles.
-- A logged-in indicator shows the current user account in the top-right corner of dashboards.
-- Contrast increased for accessibility (darker seafoam theme).
-- Font Awesome icons added to visually indicate hierarchical importance.  
-
----
-
-## 🚀 How to Run the Project
-
-1. Click the green code button on this repository then select copy on the link
-
-2. Open in Visual Studio 2022:
- - Select clone a repository and paste the link in your clipboard
-
-
-3. Build and run the project:
-   - Once the project has finished initializing, press F5 to view the login page
-
-   3.1 Accessing specific pages for preview:
-   
-  if you wish to inspect specific views straight away:
-   -Open the Solution Explorer in Visual Studio.
-   -Expand the Views folder for your role (Lecturer, Coordinator, Manager).
-   -Right-click on a .cshtml file (e.g., Dashboard.cshtml) and select View in Browser.
-
-## 🔐 Login Instructions:
-
-To access a specific view, use the following credentials:
-
-Role	Username	Password:
-Lecturer:	Lecturer	12345
-Coordinator:	Coordinator	12345
-Manager:	Manager	12345
-
-Alternatively, you can launch individual views directly from the file explorer if needed.
-
----
-
-💻 Recommended Browser
-Google Chrome is recommended for the best display and layout rendering.
-
-🌟 Project Highlights
-- Intuitive and modern front end UI design using .NET Core MVC.
-- Role based dashboards for Lecturer, Coordinator, and Manager.
-- Scrollable tables, status indicators, and action buttons following a seafoam color theme.
-- Quick stats cards providing claims overview.
-- Responsive layout with visually distinct cards and buttons.
-- Tooltips and filters implemented for data tables (POE Part 1).
-
-📂 References
-- All references used in this project can be found in the file: /CODE REFERENCES/References.txt
-
+<h2 id="references">References</h2>
+<p>All project references can be found in:</p>
+<p><code>/CODE REFERENCES/References.txt</code></p>
