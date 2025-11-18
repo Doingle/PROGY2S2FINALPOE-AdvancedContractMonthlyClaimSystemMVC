@@ -127,4 +127,4 @@ expanded oversight for auditing, reporting, and staff management.
 
 <h2 id="references">References</h2>
 <p>All project references can be found in:</p>
-<p><code>/CODE REFERENCES/References.txt</code></p>
+<p><code>ST10434135_PROG6212_POE/CODE REFERENCES/Code References.txt</code></p>
