@@ -31,4 +31,45 @@ The form includes fields for username and password, along with a submit button. 
             <p class="error">@ViewBag.ErrorMessage</p>
         }
     </div>
+
+     @* User Accounts Information Table  *@
+    <div class="accounts-container">
+        <h3>Demo User Accounts</h3>
+        
+        <table class="accounts-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Password</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>dylan</td>
+                    <td>Lecturer</td>
+                    <td>12345</td>
+                </tr>
+                <tr>
+                    <td>kim</td>
+                    <td>Programme Coordinator</td>
+                    <td>12345</td>
+                </tr>
+                <tr>
+                    <td>nigel</td>
+                    <td>Academic Manager</td>
+                    <td>12345</td>
+                </tr>
+                <tr class="admin-row">
+                    <td>hr</td>
+                    <td>HR Administrator</td>
+                    <td>hr123</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <p class="admin-note">
+            <strong>Note:</strong> The HR Administrator manages all user accounts, assigns roles, sets hourly rates, and controls system access permissions.
+        </p>
+    </div>
 </div>

@@ -28,4 +28,10 @@
     <Folder Include="app_data\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="app_data\app.db">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

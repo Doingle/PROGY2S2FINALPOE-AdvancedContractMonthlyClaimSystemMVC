@@ -16,8 +16,8 @@
     justify-content: flex-start;
     min-height: 100vh;
     padding-top: 3rem;
+    padding-bottom: 2rem;
 }
-
 
 /* this is the floating logo it handles logo placement by positioning it above the card and scaling its size */
 .login-logo {
@@ -37,7 +37,8 @@
     width: 400px; 
     text-align: center;
     position: relative;
-    margin-top: -60px; 
+    margin-top: -60px;
+    margin-bottom: 30px;
 }
 
     .login-container h2 {
@@ -87,7 +88,6 @@
         border: 2px solid #93E9BE;
         box-shadow: 0 0 5px #3eb48933;
     }
-
 
 /* this is the login button it handles form submission by providing a styled, interactive button with hover effects */
 .btn-login {
@@ -146,3 +146,119 @@
         box-shadow: inset 0px 0px 25px #2e8b73;
         color: #2e4f4f;
     }
+
+/* this is the accounts container it handles user account information display by providing a styled container below the login form */
+.accounts-container {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+    width: 500px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+    .accounts-container h3 {
+        /* this is the accounts heading it handles section identification by using the theme color */
+        color: #2e4f4f;
+        margin-bottom: 10px;
+        font-size: 18px;
+    }
+
+.accounts-info {
+    /* this is the accounts info text it handles explanatory text by using a muted color and smaller font */
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 20px;
+    line-height: 1.4;
+}
+
+/* this is the accounts table it handles user account data display by providing a structured, styled table */
+.accounts-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+    .accounts-table th {
+        /* this is the table header styling it handles column identification by using theme colors and bold text */
+        background: #2e8b73;
+        color: white;
+        padding: 12px 15px;
+        font-weight: 600;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    .accounts-table td {
+        /* this is the table cell styling it handles data presentation by providing padding and border separation */
+        padding: 10px 15px;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 14px;
+        color: #333;
+        text-align: center;
+    }
+
+    .accounts-table tbody tr:hover {
+        /* this is the table row hover effect it handles interactive feedback by highlighting the row */
+        background-color: #f8fdfc;
+    }
+
+    .accounts-table .admin-row {
+        /* this is the admin row highlighting it handles special emphasis for the HR administrator account */
+        background-color: #fff3cd;
+    }
+
+    .accounts-table .admin-row:hover {
+        /* this is the admin row hover effect it handles consistent interaction while maintaining emphasis */
+        background-color: #ffeaa7;
+    }
+
+.admin-note {
+    /* this is the admin note styling it handles important information display by using smaller text and emphasis */
+    font-size: 12px;
+    color: #666;
+    margin-top: 15px;
+    line-height: 1.4;
+    text-align: left;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    border-left: 4px solid #2e8b73;
+}
+
+/* this is the error message styling it handles error display by using red coloring and spacing */
+.error {
+    color: #d32f2f;
+    font-size: 14px;
+    margin-top: 15px;
+    padding: 10px;
+    background-color: #ffebee;
+    border: 1px solid #ffcdd2;
+    border-radius: 6px;
+}
+
+/* this is the responsive design handling it ensures proper display on smaller screens by adjusting container widths */
+@media (max-width: 768px) {
+    .login-container, .accounts-container {
+        width: 90%;
+        max-width: 400px;
+        padding: 20px;
+    }
+    
+    .login-logo {
+        width: 280px;
+    }
+    
+    .accounts-table {
+        font-size: 12px;
+    }
+    
+    .accounts-table th, .accounts-table td {
+        padding: 8px 10px;
+    }
+}
