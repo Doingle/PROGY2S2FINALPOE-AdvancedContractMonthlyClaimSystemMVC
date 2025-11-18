@@ -96,8 +96,8 @@ expanded oversight for auditing, reporting, and staff management.
     <li>Modern GUI using a seafoam themed palette for consistency and accessibility.</li>
     <li>File upload validation for supporting documentation.</li>
     <li>Status workflow supporting Submitted → Pending → Approved/Rejected processes.</li>
-    <li>LINQ-based calculations for lecturer hours and pay totals.</li>
-    <li>Real-time statistics displayed on dashboards.</li>
+    <li>LINQ based calculations for lecturer hours and pay totals.</li>
+    <li>Real time statistics displayed on dashboards.</li>
     <li>Invoice generation using HTML templates converted into downloadable PDFs.</li>
     <li>Responsive, clean UI built with reusable components and FontAwesome icons.</li>
 </ul>
