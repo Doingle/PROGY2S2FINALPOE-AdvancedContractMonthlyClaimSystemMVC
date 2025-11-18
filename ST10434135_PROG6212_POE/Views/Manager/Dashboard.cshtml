@@ -184,7 +184,7 @@
                                 <td>@(claim.Lecturer?.FullName ?? "N/A")</td>
                                 <td>@claim.DateSubmitted.ToShortDateString()</td>
                                 <td>@claim.HoursWorked</td>
-                                <td>R@claim.Total.ToString("F2")</td>
+                                <td>R(@claim.Total.ToString("F2"))</td>
                                 <td><span class="status @claim.Status.ToLower()">@claim.Status</span></td>
                                 <td>
                                     @if (validation != null)
