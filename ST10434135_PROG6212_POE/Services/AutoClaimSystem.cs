@@ -257,7 +257,7 @@ namespace ST10434135_PROG6212_POE.Services
     {
         public List<string> Issues { get; set; } = new List<string>();
         public string Recommendation { get; set; } = "Standard Review";
-        public string Priority { get; set; } = "Low"; //low, medium, high
+        public string Priority { get; set; } = "Low"; 
     }
 
     //-------------------------------------------------------------------------------------------------------
