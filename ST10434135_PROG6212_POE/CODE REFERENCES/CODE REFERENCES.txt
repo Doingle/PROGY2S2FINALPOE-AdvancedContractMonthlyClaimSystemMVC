@@ -28,7 +28,6 @@ POE PART 2:
 
 used for: _Layout.cshtml, line 12, Font Awesome integration.
 
-
 2. Khan, S. M. A., 2024. Create an ASP.NET Core Web API Project. [Online] Available at: https://www.c-sharpcorner.com/article/working-with-sql-lite-database-in-asp-net-core-web-api/ [Accessed 20 October 2025].
 
 used for ApplicationDbContext.cs, Lines 1 - 20 and Program.cs, Lines 9 - 10
@@ -53,9 +52,17 @@ used for: Approval automation inspiration and some implementation. Files: Manage
 2. ASP.NET MVC (2023). Custom Authentication & Authorization in ASP.NET CORE. [online] YouTube. Available at: https://www.youtube.com/watch?v=rgoDxXBkrSY [Accessed 17 Nov. 2025].
 
 used for: Custom Authentication and Authorization implementation in the project. Files: UserAccountController.cs, AuthorizaionRoleAttribute.cs, AutheticationService.cs, UserRegistrationViewModel.cs. Additions to lecturer.cs. 
-Reworking methods in Lecturer, Manager, Coordinator (HR) controllers for authentication and authorization integration.
+Reworking methods in Lecturer, Manager, Coordinator, HR controllers for authentication and authorization integration.
 
-3. OpenAI ChatGPT 5.0 LLM. Retrieved from ChatGPT: https://chatgpt.com/ [Accessed 13 November 2025]
+3. OpenJavaScript (2023). Validate the Size of a File or Files before Upload | JavaScript Tutorial. [online] YouTube. Available at: https://www.youtube.com/watch?v=Af4Kc3NQ8z4 [Accessed 13 Nov. 2025].
+
+used for: Views/Lecturer/CreateClaim.cshtml - lines 222 - 267
+
+4. Dani Krossing (2018). 15: Exercises in JavaScript | Create a Calculator Using JavaScript | JavaScript Tutorial | mmtuts. [online] YouTube. Available at: https://www.youtube.com/watch?v=qQEYAOPWDzk [Accessed 13 Nov. 2025].
+
+Adapted for/ improved from previous implementation: Real time claim calculation in Views/Lecturer/CreateClaim.cshtml
+
+5. OpenAI ChatGPT 5.0 LLM. Retrieved from ChatGPT: https://chatgpt.com/ [Accessed 13 November 2025]
 
 Used for: Inspiration, debugging, instant code review, new view element and style design assistance, auto claim assesment implementation, authentication Q&A, view and css design consistency and generation with reworking. 
 

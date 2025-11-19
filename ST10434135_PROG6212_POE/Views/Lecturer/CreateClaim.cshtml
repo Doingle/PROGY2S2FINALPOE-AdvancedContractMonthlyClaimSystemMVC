@@ -11,138 +11,220 @@
 @using System.Linq
 @using Microsoft.AspNetCore.Mvc.ViewFeatures
 @model ST10434135_PROG6212_POE.Models.Claim
+
 @{
+
     ViewData["Title"] = ViewBag.ResubmitClaim != null ? "Resubmit Claim" : "Create New Claim";
     Layout = "~/Views/Shared/_Layout.cshtml";
     var claim = ViewBag.ResubmitClaim as ST10434135_PROG6212_POE.Models.Claim;
+
 }
 
 @section Styles {
+
     <link rel="stylesheet" href="~/css/createclaim.css" />
+
 }
 
 <div class="create-claim-wrapper">
+
     <div class="create-claim-card">
+
         @if (!string.IsNullOrEmpty(TempData["Success"]?.ToString()))
+
         {
+
             <div class="alert alert-success">
                 @TempData["Success"]
             </div>
+
         }
 
         @if (!string.IsNullOrEmpty(TempData["Error"]?.ToString()))
         {
+
             <div class="alert alert-danger">
                 @TempData["Error"]
             </div>
+
         }
 
         @if (!ViewData.ModelState.IsValid)
         {
+
             <div class="alert alert-danger">
+
                 <ul>
+
                     @foreach (var modelStateEntry in ViewData.ModelState.Values)
+
                     {
                         foreach (var error in modelStateEntry.Errors)
+
                         {
+
                             <li>@error.ErrorMessage</li>
+
                         }
                     }
+
                 </ul>
+
             </div>
+
         }
 
         <h2>@(claim != null ? "Resubmit Claim" : "Create New Claim")</h2>
+
         <p class="subheading">@(claim != null ? "Please update the claim details below." : "Please fill in the details below to submit your claim.")</p>
 
         <form method="post" enctype="multipart/form-data">
+
             @if (ViewBag.ResubmitClaim != null)
             {
+
                 <input type="hidden" name="resubmitClaimId" value="@(((ST10434135_PROG6212_POE.Models.Claim)ViewBag.ResubmitClaim).ClaimId)" />
+
             }
             
             <!-- Hours Worked -->
             <div class="form-group">
+
                 <label for="hours">Hours Worked</label>
                 <input type="number" id="hours" name="hours" 
                        value="@(claim?.HoursWorked ?? 0)"
                        placeholder="e.g. 20" required />
+
             </div>
 
             <!-- Subject / Class -->
             <div class="form-group">
+
                 <label for="subject">Subject / Class</label>
                 <input type="text" id="subject" name="subject" 
                        value="@(claim?.Subject ?? "")"
-                       placeholder="e.g. Computer Science 101" required />
+                       placeholder="e.g. PROG6212" required />
+
             </div>
 
             <!-- Supporting Document -->
             <div class="form-group upload-group">
+
                 <label for="supportingDocs">Upload Supporting Document (Max 5MB)</label>
+
                 <div class="upload-wrapper">
+
                     <input type="file" id="supportingDocs" name="supportingDocs" hidden
+
                            accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
+
                            onchange="validateFile(this)" />
+
                     <button type="button" class="btn-upload" onclick="document.getElementById('supportingDocs').click()">
+
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+
                                   d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V4m0 8l-3-3m3 3l3-3" />
                         </svg>
+
                         Upload File
+
                     </button>
+
                     <span id="file-name" class="file-name">
+
                         @(string.IsNullOrEmpty(claim?.SupportingDocPath) ? "No file chosen" : 
                           System.IO.Path.GetFileName(claim.SupportingDocPath))
+
                     </span>
+
                 </div>
+
                 @if (!string.IsNullOrEmpty(claim?.SupportingDocPath))
                 {
+
                     <p class="note">Note: Upload a new file or the previous file will be used.</p>
+
                 }
+
                 <p class="file-info">Accepted formats: PDF, Word, Excel, PNG, JPG (Max 5MB)</p>
+
                 <p id="file-error" class="file-error" style="display: none; color: #dc3545;"></p>
+
             </div>
 
             <!-- Comments -->
             <div class="form-group">
+
                 <label for="comments">Comments (Optional)</label>
                 <textarea id="comments" name="comments" rows="4" 
                           placeholder="Add any relevant notes...">@(claim?.Comments ?? "")</textarea>
+
             </div>
 
             <!-- Claim Total -->
             <div class="form-total">
+
                 <p><strong>Claim Total:</strong> R<span id="claimTotal">@(claim?.Total.ToString("0.00") ?? "0.00")</span></p>
+
             </div>
 
             <!-- Submit Button -->
             <div class="form-actions">
+
                 <button type="submit" class="btn-submit">@(claim != null ? "Resubmit Claim" : "Submit Claim")</button>
+
             </div>
+
         </form>
     </div>
 </div>
 
+@* this script handles both the real time calculation of the claim total based on hours worked and the validation of the uploaded file's type and size
+it does this using javascript event listeners and functions.
+
+Firstly, a constant rate for lecturers is defined as a variable, then the script gets the hours input through
+document.getElementById('hours') and the total display element by doing document.getElementById('claimTotal')
+next, a function called updateTotal() is called which calculates the total claim amount by multiplying the hours worked by the fixed rate var
+
+the file upload validation is done in the validateFile(input) function, this works using the validateFile(input) function which checks the file type and size when a file is selected)
+then, if the file type is not in the allowed types or if the file size exceeds 5MB, an error message is displayed and the file input is cleared, if it passes validation, 
+the file name is displayed and any error messages are hidden. The allowed types are defined using the array allowedTypes(), specifically for "application/pdf" , "application/msword", 
+"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+*@
 @section Scripts {
     <script>
-        const rate = 350;
-        const hoursInput = document.getElementById('hours');
-        const totalDisplay = document.getElementById('claimTotal');
-        const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
 
+        // constant defined
+        const rate = 350;
+        // getting the hours input and total display elements
+        const hoursInput = document.getElementById('hours');
+        // getting the total display element
+        const totalDisplay = document.getElementById('claimTotal');
+        // setting a 5mb limit
+        const maxFileSize = 5 * 1024 * 1024;
+
+        // this function updates the total claim amount based on hours worked
         function updateTotal() {
+            // getting the hours worked value, concat 
             const hours = parseFloat(hoursInput.value) || 0;
+            // calculating and displaying the total claim amount
             totalDisplay.textContent = (hours * rate).toFixed(2);
         }
 
+        // this function validates the uploaded file's type and size
         function validateFile(input) {
             const fileError = document.getElementById('file-error');
             const fileName = document.getElementById('file-name');
             const submitButton = document.querySelector('.btn-submit');
-            
+
+            // if a file is selected, validate its type and size
             if (input.files.length > 0) {
                 const file = input.files[0];
+
+                //allowed types are set using an array
                 const allowedTypes = [
                     'application/pdf',
                     'application/msword',
@@ -153,6 +235,7 @@
                     'image/jpeg'
                 ];
 
+                // check if the file type is allowed and display an error message
                 if (!allowedTypes.includes(file.type)) {
                     fileError.textContent = 'Invalid file type. Please upload a PDF, Word, Excel, PNG, or JPG file.';
                     fileError.style.display = 'block';
@@ -162,6 +245,7 @@
                     return;
                 }
 
+                // check if the file size exceeds the limit and display an error message
                 if (file.size > maxFileSize) {
                     fileError.textContent = 'File size exceeds 5MB limit. Please choose a smaller file.';
                     fileError.style.display = 'block';
@@ -171,14 +255,18 @@
                     return;
                 }
 
+                // if validation passes, display the file name and hide any error messages
                 fileError.style.display = 'none';
                 fileName.textContent = file.name;
                 submitButton.disabled = false;
             }
         }
 
+        // add event listener to update total when hours input changes
         hoursInput.addEventListener('input', updateTotal);
-        // Update total on page load for resubmissions
+
+        // update the total on page load for form resubmissions
         updateTotal();
+
     </script>
 }
