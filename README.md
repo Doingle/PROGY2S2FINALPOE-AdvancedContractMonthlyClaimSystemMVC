@@ -4,7 +4,6 @@
 
 <h3>Contents</h3>
 <ul>
-    <li><a href="#video">Video Presentation</a></li>
     <li><a href="#powerpoint">PowerPoint Presentation</a></li>
     <li><a href="#description">Description</a></li>
     <li><a href="#run">How to Run the Project</a></li>
@@ -16,11 +15,11 @@
 </ul>
 <hr>
 
-<h2 id="video">Video Presentation</h2>
-<p>[Placeholder for video presentation link]</p>
-
 <h2 id="powerpoint">PowerPoint Presentation</h2>
-<p>[Placeholder for PowerPoint presentation link]</p>
+
+[Power Point File](ST10434135_PROG6212_POE/PRESENTATION/PROG6212_POE_Presentation.pdf)
+
+Alternativily, visit the following repo path: ST10434135_PROG6212_POE/PRESENTATION/PROG6212_POE_Presentation.pdf     
 <hr>
 
 <h2 id="description">Description</h2>
